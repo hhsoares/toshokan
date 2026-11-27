@@ -1,6 +1,3 @@
-/* Keep the page width stable when some sections are short enough to avoid scrolling. */
-html { scrollbar-gutter: stable; }
-
 .site-header {
   --header-inset: clamp(1rem, 3vw, 2.5rem);
   --search-height: 2.375rem;
