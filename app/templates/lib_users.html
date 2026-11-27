@@ -36,8 +36,8 @@
     <!-- SECONDARY NAV -->
     <nav class="secondary-nav">
       <a href="/librarian/users" class="active">users</a>
-      <a href="/librarian/books">books</a>
-      <a href="/librarian/requests">requests</a>
+      <a href="{{ url_for('dashboard') }}">library</a>
+      <a href="/librarian/requests">account requests</a>
     </nav>
 
     <!-- USERS TABLE -->
@@ -55,7 +55,6 @@
             <th @click="toggleSort('status')" class="sortable">
               status <span class="sort-arrow">[[ arrow('status') ]]</span>
             </th>
-            <th>active books</th>
             <th></th> <!-- actions -->
           </tr>
         </thead>
@@ -65,28 +64,6 @@
             <td>[[ u.email ]]</td>
             <td>[[ u.is_librarian ? 'librarian' : 'user' ]]</td>
             <td>[[ u.status ]]</td>
-            <td>
-              <div v-if="u.active_books.length">
-                <div
-                  v-for="b in u.active_books"
-                  :key="b.name"
-                  class="book-line"
-                >
-                  [[ b.name ]] (due: [[ b.due ]])
-                  <button
-                    @click="extendBook(u._id, b.name)"
-                    title="Extend"
-                    class="inline-btn"
-                  >📅</button>
-                  <button
-                    @click="removeBook(u._id, b.name)"
-                    title="Remove"
-                    class="inline-btn"
-                  >❌</button>
-                </div>
-              </div>
-              <div v-else>--</div>
-            </td>
             <td>
               <!-- EDIT BUTTON -->
               <button @click="openEditModal(u)" title="Edit user">

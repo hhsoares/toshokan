@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ book.title }} · Toshokan</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/reader.css') }}">
+  <script defer src="{{ url_for('static', filename='vendor/jszip-3.10.1.min.js') }}"></script>
+  <script defer src="{{ url_for('static', filename='vendor/epubjs-0.3.93.min.js') }}"></script>
+  <script defer src="{{ url_for('static', filename='js/reader.js') }}"></script>
+</head>
+<body class="reader" data-book-url="{{ url_for('books.ebook_file', book_id=book.id) }}">
+  <header class="reader-header">
+    <a href="{{ url_for('dashboard') }}">← Library</a>
+    <h1>{{ book.title }}</h1>
+    <select id="contents" aria-label="Table of contents" disabled hidden>
+      <option value="">Table of contents</option>
+    </select>
+  </header>
+
+  <main class="reader-main">
+    <div id="reader-page" aria-label="Book pages"></div>
+    <p id="reader-status" role="status" aria-live="polite">Opening book…</p>
+    <noscript><p>The EPUB reader needs JavaScript.</p></noscript>
+  </main>
+
+  <nav class="page-controls" aria-label="Page controls">
+    <button id="previous-page" type="button" disabled>← Previous</button>
+    <button id="next-page" type="button" disabled>Next →</button>
+  </nav>
+</body>
+</html>

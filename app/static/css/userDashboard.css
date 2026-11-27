@@ -1,219 +1,189 @@
-/* static/css/userDashboard.css */
-
-/* 1) Import Space Grotesk and reset */
 @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&display=swap');
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-  font-family: 'Space Grotesk', Arial, Helvetica, sans-serif;
-}
+* { box-sizing: border-box; }
 
-/* 2) Body defaults */
 body {
-  background: #FFFFFF;
-  color: #231F12;
+  margin: 0;
+  background: #fff;
+  color: #231f12;
+  font-family: "Space Grotesk", Arial, sans-serif;
 }
 
-/* 3) Header */
-header {
-  background-color: #D5BC90;
-  display: flex;
+button, input { font: inherit; }
+a { color: inherit; }
+
+.library-header {
+  display: grid;
+  grid-template-columns: 1fr minmax(16rem, 25rem) 1fr;
   align-items: center;
-  padding: 12px 40px;
-  color: #231F12;
+  gap: 1rem;
+  padding: 0.75rem clamp(1rem, 3vw, 2.5rem);
+  background: #d5bc90;
 }
 
-/* 3a) Logo */
 .logo {
-  flex: 1;
-  font-size: 28px;
+  width: fit-content;
+  font-size: clamp(1.25rem, 2.2vw, 1.75rem);
   font-weight: 700;
+  text-decoration: none;
 }
 
-/* 3b) Centered pill-style search */
-.search-container {
-  position: relative;
-  flex: 2;
-  max-width: 400px;
-}
+.search-container { position: relative; }
+
 .search-container input {
   width: 100%;
-  padding: 8px 12px;
-  padding-right: 40px;       /* room for the icon */
-  border: 1px solid #ccc;
-  border-radius: 999px;      /* full pill shape */
-  font-size: 14px;
-  outline: none;
+  padding: 0.5rem 2.6rem 0.5rem 0.8rem;
+  border: 1px solid #96866c;
+  border-radius: 999px;
   background: #fff;
 }
+
 .search-container button {
   position: absolute;
   top: 50%;
-  right: 12px;
+  right: 0.5rem;
   transform: translateY(-50%);
-  border: none;
-  background: none;
+  display: grid;
+  place-items: center;
+  padding: 0.25rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
   cursor: pointer;
-  font-size: 16px;
-  color: #231F12;
 }
 
-/* 3c) User info on the right */
 .user-info {
-  flex: 1;
-  font-size: 16px;
-  text-align: right;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.85rem;
 }
-.user-info strong {
-  font-weight: 700;
-}
-.user-info a {
+
+.logout-form { margin: 0; }
+
+.logout-form button {
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  color: inherit;
   text-decoration: underline;
-  color: #231F12;
-}
-.user-info a:hover {
-  opacity: 0.8;
+  cursor: pointer;
 }
 
-/* 4) Main content */
-main {
-  padding: 40px;
-}
+main { padding: 2rem clamp(1rem, 3vw, 2.5rem); }
+main h1 { margin: 0 0 1.4rem; font-size: 1.5rem; }
+.clear-search { display: inline-block; margin-bottom: 1.4rem; }
 
-/* 5) Sections */
-.section {
-  margin-bottom: 60px;
-}
-.section h2 {
-  font-size: 24px;
-  margin-bottom: 24px;
-}
-
-/* 6) Book grid */
 .book-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 24px;
-}
-.book {
-  text-align: center;
-  cursor: pointer;
-  transition: transform 0.3s ease;
-}
-.book:hover {
-  transform: scale(1.03);
-}
-.book:hover .cover-placeholder {
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
-}
-.cover-placeholder {
-  width: 230px;
-  height: 350px;
-  background-color: #DDD;
-  border-radius: 12px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
-  margin: 0 auto 12px auto;
-  background-size: cover;
-  background-position: center;
-  transition: box-shadow 0.3s ease;
-}
-.title {
-  font-size: 16px;
-  font-weight: 600;
-  margin-bottom: 4px;
-}
-.author {
-  font-size: 14px;
-  color: #666;
-  font-style: italic;
-}
-.expire {
-  font-size: 13px;
-  color: #444;
-  margin-top: 4px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 14.375rem));
+  gap: 1.75rem clamp(1rem, 3vw, 2.5rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-/* 7) Modal */
-.modal {
-  position: fixed;
-  z-index: 10;
-  left: 0; top: 0;
-  width: 100%; height: 100%;
+.book {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.book-cover {
+  display: block;
+  width: 100%;
+  aspect-ratio: 23 / 35;
+  border-radius: 0.75rem;
+  background: #f3e8d5;
+  object-fit: contain;
+  box-shadow: 0 4px 12px rgb(35 31 18 / 22%);
+}
+
+.book:hover .book-cover { box-shadow: 0 6px 18px rgb(35 31 18 / 36%); }
+
+.cover-placeholder {
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  text-align: center;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.title { font-weight: 700; overflow-wrap: anywhere; }
+.author { font-size: 0.875rem; color: #5b5349; }
+
+.book-dialog {
+  width: min(38rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  padding: clamp(1.2rem, 4vw, 2.5rem);
+  border: 0;
+  border-radius: 1rem;
+  box-shadow: 0 0 30px rgb(0 0 0 / 30%);
+  color: inherit;
+}
+
+.book-dialog::backdrop {
   backdrop-filter: blur(4px);
-  background-color: rgba(0,0,0,0.3);
-  display: flex; align-items: center; justify-content: center;
-  transition: opacity 0.3s ease;
+  background: rgb(0 0 0 / 33%);
 }
-.modal-content {
-  background: #fff;
-  margin: 5% auto;
-  padding: 30px 40px;
-  border-radius: 16px;
-  width: 600px; max-width: 90vw;
-  box-shadow: 0 0 30px rgba(0,0,0,0.3);
-  display: flex; gap: 40px; align-items: center;
-  position: relative;
+
+.modal-body {
+  display: grid;
+  grid-template-columns: minmax(0, 14.375rem) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1rem, 4vw, 2.5rem);
 }
+
+.modal-info { overflow-wrap: anywhere; }
+.modal-info h2 { margin: 0 0 0.45rem; font-size: 1.5rem; }
+.modal-info p { margin: 0 0 0.75rem; }
+.modal-info .book-isbn {
+  margin-top: 1.25rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid #d6cec2;
+}
+
 .close-btn {
   position: absolute;
-  top: 12px; right: 16px;
-  font-size: 24px;
+  top: 0.3rem;
+  right: 0.5rem;
+  padding: 0.2rem 0.55rem;
+  border: 0;
+  background: #fff;
+  color: inherit;
   cursor: pointer;
-  color: #aaa;
-}
-.close-btn:hover {
-  color: #000;
-}
-.modal-body {
-  display: flex; gap: 40px; align-items: center;
-}
-.modal-cover {
-  width: 230px; height: 350px;
-  background: #ddd;
-  border-radius: 12px;
-  box-shadow: 2px 2px 8px rgba(0,0,0,0.3);
-  background-size: cover; background-position: center;
-  flex-shrink: 0;
-}
-.modal-info {
-  flex: 1;
-}
-.modal-info h2 {
-  font-size: 24px;
-  margin-bottom: 10px;
-}
-.modal-info p {
-  font-size: 16px;
-  margin: 6px 0;
-  color: #222;
-}
-.modal-info hr {
-  margin: 20px 0;
-  border: none;
-  border-top: 1px solid #ccc;
+  font-size: 1.35rem;
 }
 
-/* 8) Reserve buttons */
-.reserve-btn {
-  margin-top: 20px;
+.read-btn {
+  display: inline-block;
+  margin-top: 0.5rem;
+  padding: 0.65rem 1.5rem;
+  border-radius: 0.75rem;
   background: #ffe5ba;
-  color: #231f12;
-  border: none;
-  padding: 12px 24px;
-  border-radius: 12px;
-  font-weight: bold;
-  cursor: pointer;
-  font-size: 16px;
-  box-shadow: 0 3px 6px rgba(0,0,0,0.16);
-  transition: background-color 0.2s ease;
+  box-shadow: 0 2px 5px rgb(0 0 0 / 16%);
+  font-weight: 700;
+  text-decoration: none;
 }
-.reserve-btn:hover {
-  background-color: #f4d88e;
+.read-btn:hover { background: #f4d88e; }
+
+:focus-visible { outline: 2px solid #4b3519; outline-offset: 3px; }
+
+@media (max-width: 700px) {
+  .library-header { grid-template-columns: 1fr auto; }
+  .search-container { grid-column: 1 / -1; grid-row: 2; }
+  .book-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.4rem), 1fr)); }
 }
-.reserve-btn.out-of-stock {
-  background-color: #ccc;
-  color: #555;
-  cursor: not-allowed;
+
+@media (max-width: 475px) {
+  .modal-body { grid-template-columns: 1fr; }
+  .modal-cover { width: min(100%, 9rem); justify-self: center; }
 }

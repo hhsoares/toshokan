@@ -1,6 +1,6 @@
 # toshokan 図書館 #
 
-Aplicação Web fullstack desenvolvida como projeto acadêmico para gerenciamento de uma biblioteca. O sistema permite o gerenciamento de livros, usuários e requisições, com autenticação, reservas, QR codes e controle de acesso para bibliotecários.
+Biblioteca virtual desenvolvida como projeto acadêmico. O Toshokan oferece um catálogo de ebooks e leitura de EPUBs pelo navegador.
 
 ## Stack:
 
@@ -17,18 +17,23 @@ Aplicação Web fullstack desenvolvida como projeto acadêmico para gerenciament
 - Backend estruturado com Flask
 - Banco de dados NoSQL com MongoDB
 - Controle de acesso para bibliotecários e usuários
-- Operações CRUD para livros e gerenciamento de requisições
+- Catálogo gerado a partir dos arquivos EPUB do acervo
 
 ## Funcionalidades:
 
 - Autenticação com login e register
 - Diferenciação entre usuários comuns e bibliotecários
-- Dashboard do usuário com QR codes e reservas
-- CRUD de livros com interface para bibliotecários
-- Gerenciamento de usuários (suspender, editar, remover)
-- Aceitação/rejeição de requisições de livros e registros
+- Catálogo com capas e dados de título, autor e ISBN dos EPUBs
+- Leitor integrado com navegação por páginas e sumário, quando disponível
+- Administração de usuários e aprovação de cadastros
 - Pesquisa e filtro de livros por nome, autor ou ISBN
 - Modais com blur de fundo para interações
+
+## Adicionar ebooks
+
+Coloque os arquivos `.epub` diretamente na pasta `books/`, ao lado de `run.py`. Recarregue o catálogo após adicionar ou remover um arquivo. O aplicativo usa os metadados e a capa do próprio EPUB e exibe o título ou o nome do arquivo quando faltam metadados.
+
+Entre no Toshokan, clique na capa de um livro e selecione **read**. O MongoDB continua armazenando as contas. Os arquivos do acervo ficam no sistema de arquivos e são ignorados pelo Git.
 
 ## Instalação e execução:
 

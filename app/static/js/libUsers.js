@@ -45,29 +45,7 @@ createApp({
       this.users = await res.json();
       this.users.forEach(u => {
         u.status = u.suspended ? "suspended" : "active";
-        u.active_books = u.active_books || [];
       });
-    },
-    async removeBook(userId, bookName) {
-      const confirmDelete = confirm(`Remove "${bookName}" from this user?`);
-      if (!confirmDelete) return;
-
-      await fetch(`/books/user/${userId}/book/remove`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ book_name: bookName })
-      });
-
-      this.loadUsers();
-    },
-    async extendBook(userId, bookName) {
-      await fetch(`/books/user/${userId}/book/extend`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ book_name: bookName })
-      });
-
-      this.loadUsers();
     },
     openSuspendModal(user) {
       this.selectedUser = user;

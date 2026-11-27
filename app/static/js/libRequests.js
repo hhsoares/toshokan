@@ -11,18 +11,14 @@ createApp({
         "null"
       ),
       pendingUsers: [],
-      bookRequests: [],
     };
   },
   methods: {
     async loadRequests() {
       try {
-        const [usersRes, booksRes] = await Promise.all([
-          fetch("/users/pending"),
-          fetch("/books/requests")
-        ]);
-        this.pendingUsers = await usersRes.json();
-        this.bookRequests  = await booksRes.json();
+        const response = await fetch("/users/pending");
+        if (!response.ok) throw new Error("Could not load pending accounts");
+        this.pendingUsers = await response.json();
       } catch (err) {
         alert("Failed to load requests: " + err.message);
       }
@@ -47,38 +43,6 @@ createApp({
     async refuseUser(u) {
       try {
         const res  = await fetch(`/users/refuse/${u._id}`, { method: "POST" });
-        const body = await res.json();
-        if (res.ok) {
-          alert(`✔️ ${body.message}`);
-        } else {
-          alert(`❌ ${body.error || body.message}`);
-        }
-      } catch (err) {
-        alert("Server error: " + err.message);
-      } finally {
-        this.loadRequests();
-      }
-    },
-
-    async approveRequest(r) {
-      try {
-        const res  = await fetch(`/books/requests/${r._id}/approve`, { method: "POST" });
-        const body = await res.json();
-        if (res.ok) {
-          alert(`✔️ ${body.message}`);
-        } else {
-          alert(`❌ ${body.error || body.message}`);
-        }
-      } catch (err) {
-        alert("Server error: " + err.message);
-      } finally {
-        this.loadRequests();
-      }
-    },
-
-    async refuseRequest(r) {
-      try {
-        const res  = await fetch(`/books/requests/${r._id}/refuse`, { method: "POST" });
         const body = await res.json();
         if (res.ok) {
           alert(`✔️ ${body.message}`);

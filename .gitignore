@@ -12,3 +12,7 @@ __pycache__/
 .AppleDouble/
 .LSOverride
 ._*
+
+# Local ebook collection
+/books/*
+!/books/.gitkeep

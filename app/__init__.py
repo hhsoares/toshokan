@@ -3,6 +3,7 @@ from authlib.integrations.flask_client import OAuth
 from flask_pymongo import PyMongo
 from flask_cors import CORS
 from dotenv import load_dotenv
+from app.epubs import list_ebooks
 import os
 
 # Load env variables
@@ -53,11 +54,14 @@ def dashboard():
     user = session.get("user")
     if not user:
         return redirect(url_for("login"))
-    return render_template("user_dashboard.html", user=user)
+    return render_template("user_dashboard.html", user=user, books=list_ebooks(), query="")
 
 @app.route("/librarian-dashboard")
 def librarian_dashboard():
-    return render_template("lib_dashboard.html")
+    user = session.get("user")
+    if not user or not user.get("is_librarian"):
+        return redirect(url_for("login"))
+    return render_template("lib_dashboard.html", user=user)
 
 @app.route("/health")
 def health():
@@ -114,6 +118,8 @@ def google_callback():
 @app.route("/logout", methods=["POST"])
 def logout():
     session.clear()
+    if request.form.get("redirect") == "login":
+        return redirect(url_for("login"), code=303)
     return "", 204
 
 @app.route("/search")
@@ -121,8 +127,9 @@ def search_page():
     user = session.get("user")
     if not user:
         return redirect(url_for("login"))
-    query = request.args.get("q", "")
-    return render_template("search_results.html", user=user, initial_query=query)
+    query = request.args.get("q", "").strip()
+    books = [book for book in list_ebooks() if book.matches(query)]
+    return render_template("user_dashboard.html", user=user, books=books, query=query)
 
 @app.route("/librarian/users")
 def librarian_users_page():
@@ -136,7 +143,7 @@ def librarian_books_page():
     user = session.get("user")
     if not user or not user.get("is_librarian"):
         return redirect(url_for("login"))
-    return render_template("lib_books.html", user=user)
+    return redirect(url_for("dashboard"))
 
 @app.route("/librarian/requests")
 def librarian_requests_page():

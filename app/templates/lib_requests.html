@@ -19,8 +19,8 @@
 
   <nav class="secondary-nav">
     <a href="/librarian/users">users</a>
-    <a href="/librarian/books">books</a>
-    <a href="/librarian/requests" class="active">requests</a>
+    <a href="{{ url_for('dashboard') }}">library</a>
+    <a href="/librarian/requests" class="active">account requests</a>
   </nav>
 
   <section class="requests-section">
@@ -34,15 +34,6 @@
       </li>
     </ul>
 
-    <h2>Book Requests</h2>
-    <div v-if="bookRequests.length === 0">No book requests.</div>
-    <ul>
-      <li v-for="r in bookRequests" :key="r._id">
-        [[ r.user_email ]] requested <strong>[[ r.book_title ]]</strong>
-        <button @click="approveRequest(r)">Approve</button>
-        <button @click="refuseRequest(r)">Refuse</button>
-      </li>
-    </ul>
   </section>
 </div>
 
