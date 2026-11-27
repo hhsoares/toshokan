@@ -1,12 +1,21 @@
+import os
+import ssl
+from secrets import token_hex
+
+# Check before importing the HTTP and MongoDB clients that use this TLS library.
+if not ssl.OPENSSL_VERSION.startswith("OpenSSL ") or ssl.OPENSSL_VERSION_INFO < (1, 1, 1):
+    raise RuntimeError(
+        f"Toshokan cannot use {ssl.OPENSSL_VERSION}. "
+        "Recreate .venv with Python 3.12 linked to OpenSSL (see README.md)."
+    )
+
 from flask import Flask, redirect, url_for, session, render_template, request
 from authlib.integrations.flask_client import OAuth
 from flask_pymongo import PyMongo
 from flask_cors import CORS
 from dotenv import load_dotenv
-from secrets import token_hex
 from app.auth import admin_required
 from app.metadata import catalog_with_metadata
-import os
 
 # Load env variables
 load_dotenv()

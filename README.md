@@ -49,20 +49,22 @@ cd toshokan
 ```
 
 ### Criar o ambiente virtual:
-```sh
-python -m venv venv
-```
+
+Use Python 3.12 com OpenSSL. No macOS, use o Python do Homebrew ou do python.org. O Python do Xcode pode usar LibreSSL, que falha em conexões TLS com o MongoDB Atlas neste projeto.
+
 Linux/macOS
 ```sh
-source venv/bin/activate
+python3.12 -m venv .venv
+source .venv/bin/activate
 ```
 Windows
-```sh
-.venv\Scripts\activate
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
 ```
 ### Instalar as dependências:
 ```sh
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
 ```
 
 ### Configurar o MongoDB:
