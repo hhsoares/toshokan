@@ -1,3 +1,5 @@
+{% from '_site_header.html' import site_header -%}
+{% from '_header_search.html' import search_bar -%}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,33 +7,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Library · Toshokan 図書館</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/userDashboard.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/siteHeader.css') }}">
   <script src="{{ url_for('static', filename='js/catalog.js') }}" defer></script>
 </head>
 <body>
-  <header class="library-header">
-    <a class="logo" href="{{ url_for('dashboard') }}">toshokan <span lang="ja">図書館</span></a>
-
-    <form class="search-container" action="{{ url_for('search_page') }}" role="search">
-      <input type="search" name="q" aria-label="Search the library"
-             placeholder="search for books, authors, ISBNs" value="{{ query }}">
-      <button type="submit" aria-label="Search">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-             stroke-width="2" aria-hidden="true">
-          <circle cx="10" cy="10" r="6"></circle><path d="m15 15 5 5"></path>
-        </svg>
-      </button>
-    </form>
-
-    <div class="user-info">
-      {% if user.is_librarian %}
-        <a href="{{ url_for('librarian_dashboard') }}">admin</a>
-      {% endif %}
-      <form class="logout-form" method="post" action="{{ url_for('logout') }}">
-        <input type="hidden" name="redirect" value="login">
-        <button type="submit">logout</button>
-      </form>
-    </div>
-  </header>
+  {% call site_header(user.is_librarian) %}
+    {{ search_bar('Search the library', 'search for books, authors, ISBNs', url_for('search_page'), query) }}
+  {% endcall %}
 
   <main>
     {% if query %}

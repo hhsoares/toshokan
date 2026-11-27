@@ -1,0 +1,14 @@
+{% set active_endpoint = {
+  'search_page': 'dashboard',
+  'metadata.edit': 'metadata.index',
+}.get(request.endpoint, request.endpoint) %}
+<nav class="secondary-nav" aria-label="Library administration">
+  {% for endpoint, label in (
+    ('librarian_users_page', 'users'),
+    ('metadata.index', 'book metadata'),
+    ('dashboard', 'library'),
+    ('librarian_requests_page', 'account requests'),
+  ) %}
+    <a href="{{ url_for(endpoint) }}"{% if endpoint == active_endpoint %} aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</nav>

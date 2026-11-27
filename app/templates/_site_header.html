@@ -1,0 +1,21 @@
+{% macro site_header(is_admin) %}
+  <header class="site-header">
+    <a class="site-brand" href="{{ url_for('librarian_dashboard' if is_admin else 'dashboard') }}">
+      toshokan <span lang="ja">図書館</span>
+    </a>
+
+    {% if caller is defined %}{{ caller() }}{% endif %}
+
+    <div class="site-account">
+      {% if is_admin %}
+        <span>welcome <strong>{{ session.user.first_name or 'Admin' }}</strong>!</span>
+        <span aria-hidden="true">|</span>
+      {% endif %}
+      <form class="logout-form" method="post" action="{{ url_for('logout') }}">
+        <input type="hidden" name="redirect" value="login">
+        <button type="submit">logout</button>
+      </form>
+    </div>
+    {% if is_admin %}{% include '_admin_nav.html' %}{% endif %}
+  </header>
+{% endmacro %}

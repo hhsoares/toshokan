@@ -1,3 +1,5 @@
+{% from '_site_header.html' import site_header -%}
+{% from '_header_search.html' import search_bar -%}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,18 +8,20 @@
   <title>Book metadata · Toshokan</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/userDashboard.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/adminMetadata.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/siteHeader.css') }}">
+  <script src="{{ url_for('static', filename='js/catalog.js') }}" defer></script>
 </head>
 <body class="metadata-page">
-  <header class="metadata-header">
-    <a class="logo" href="{{ url_for('librarian_dashboard') }}">toshokan <span lang="ja">図書館</span></a>
-    <nav aria-label="Library administration">
-      <a href="{{ url_for('metadata.index') }}">Book metadata</a>
-      <a href="{{ url_for('dashboard') }}">View library</a>
-    </nav>
-  </header>
+  {% call site_header(true) %}
+    {{ search_bar('Search books in the metadata catalog', 'search for books, authors, ISBNs',
+                  url_for('metadata.index'), catalog_query | default('')) }}
+  {% endcall %}
   <main class="metadata-main">
     {% if book is not defined %}
       <h1>Book metadata</h1>
+      {% if catalog_query %}
+        <a class="clear-search" href="{{ url_for('metadata.index') }}">view all books</a>
+      {% endif %}
       <ul class="metadata-list">
         {% for item in books %}
           <li>
@@ -33,7 +37,7 @@
             </a>
           </li>
         {% else %}
-          <li>There are no books in the library yet.</li>
+          <li>{{ 'No books match your search.' if catalog_query else 'There are no books in the library yet.' }}</li>
         {% endfor %}
       </ul>
     {% else %}

@@ -43,7 +43,9 @@ FIELD_LABELS = {
 @metadata_bp.get("")
 @admin_required
 def index():
-    return render_template("admin_metadata.html", books=catalog_with_metadata())
+    query = request.args.get("q", "").strip()
+    books = [book for book in catalog_with_metadata() if book.matches(query)]
+    return render_template("admin_metadata.html", books=books, catalog_query=query)
 
 
 @metadata_bp.route("/<book_id>/metadata", methods=["GET", "POST"])

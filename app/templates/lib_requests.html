@@ -1,3 +1,4 @@
+{% from '_site_header.html' import site_header -%}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,22 +7,12 @@
   <title>Requests – Toshokan 図書館</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/libDashboard.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/libRequests.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/siteHeader.css') }}">
+  <script src="{{ url_for('static', filename='js/catalog.js') }}" defer></script>
 </head>
 <body>
 <div id="app">
-  <header>
-    <a href="/librarian-dashboard" class="logo">toshokan 図書館</a>
-    <div class="user-info">
-      welcome <strong>[[ user.first_name ]]</strong>! |
-      <a href="#" @click.prevent="logout">logout</a>
-    </div>
-  </header>
-
-  <nav class="secondary-nav">
-    <a href="/librarian/users">users</a>
-    <a href="{{ url_for('dashboard') }}">library</a>
-    <a href="/librarian/requests" class="active">account requests</a>
-  </nav>
+  {{ site_header(true) }}
 
   <section class="requests-section">
     <h2>Pending Users</h2>

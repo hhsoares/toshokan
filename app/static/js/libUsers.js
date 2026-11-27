@@ -4,7 +4,6 @@ createApp({
   delimiters: ["[[", "]]"],
   data() {
     return {
-      user: JSON.parse(sessionStorage.getItem("user") || localStorage.getItem("user") || "null"),
       users: [],
       searchQuery: "",
       sortKey: "index",
@@ -88,11 +87,6 @@ createApp({
     arrow(key) {
       return this.sortKey === key ? (this.sortAsc ? "▲" : "▼") : "";
     },
-    logout() {
-      sessionStorage.removeItem("user");
-      localStorage.removeItem("user");
-      window.location.href = "/login";
-    },
     deleteUser(u) {
       this.openSuspendModal(u);
     },
@@ -132,7 +126,6 @@ createApp({
     },
   },
   mounted() {
-    if (!this.user) return (window.location.href = "/login");
     this.loadUsers();
   }
 }).mount("#app");

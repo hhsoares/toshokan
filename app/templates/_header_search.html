@@ -1,0 +1,13 @@
+{% macro search_bar(label, placeholder, action=none, query='') %}
+  <form class="search-container" role="search" aria-label="{{ label }}"
+        {% if action %}method="get" action="{{ action }}"{% else %}@submit.prevent="loadUsers"{% endif %}>
+    <input type="search" aria-label="{{ label }}" placeholder="{{ placeholder }}"
+           {% if action %}name="q" value="{{ query }}"{% else %}v-model="searchQuery"{% endif %}>
+    <button type="submit" aria-label="Search">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+           stroke-width="2" aria-hidden="true">
+        <circle cx="10" cy="10" r="6"></circle><path d="m15 15 5 5"></path>
+      </svg>
+    </button>
+  </form>
+{% endmacro %}

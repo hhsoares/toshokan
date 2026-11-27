@@ -1,33 +1,3 @@
-header {
-  background-color: #D5BC90;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 12px 40px;
-  font-weight: bold;
-  font-size: 16px;
-  color: #231F12;
-}
-
-.secondary-nav {
-  background-color: #FFE5BA;
-  display: flex;
-  gap: 32px;
-  padding: 10px 40px;
-  font-size: 14px;
-}
-
-.secondary-nav a {
-  color: #231F12;
-  text-decoration: none;
-  font-weight: bold;
-}
-
-.secondary-nav a.active,
-.secondary-nav a:hover {
-  text-decoration: underline;
-}
-
 .requests-section {
   padding: 24px 40px;
 }
@@ -46,25 +16,4 @@ header {
   display: flex;
   align-items: center;
   gap: 16px;
-}
-/* — override header inherited weight — */
-header .user-info {
-  font-weight: normal;
-}
-header .user-info a {
-  font-weight: normal;
-  text-decoration: underline;   /* logout stays underlined */
-}
-header .user-info strong {
-  font-weight: 700;             /* only the name is bold */
-}
-/* Keep the logo link the same color as header text and remove underline */
-a.logo {
-  color: #231F12;       /* same dark header text */
-  text-decoration: none;
-}
-
-a.logo:hover,
-a.logo:focus {
-  text-decoration: none;  /* no underline on hover/focus either */
 }
