@@ -1,103 +1,196 @@
-/* static/css/startPageStyle.css */
+.start-page {
+  --paper: #ffe5ba;
+  --sand: #d5bc90;
+  --ink: #231f12;
+  --gutter: 11.46vw;
+  --bar-height: clamp(3.5rem, 4.167vw, 6rem);
 
-/* 1) (Optional) Re-import the font if you ever need it here */
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap');
-
-/* 2) Wrapper that vertically centers the intro text */
-.start-container {
-  flex: 1;                         /* fill between header & footer */
-  display: flex;
-  justify-content: flex-start;     /* left-align the intro block */
-  align-items: center;             /* vertical centering */
   position: relative;
-  z-index: 1;                      /* above background image */
-  padding: 0 160px;                /* space from left & right edges */
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100vh;
+  min-height: 100svh;
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Space Grotesk", Arial, sans-serif;
 }
 
-/* 3) The “more than just books” block */
-.introducing {
-  max-width: 370px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;                        /* a little tighter spacing */
-  text-align: left;                /* left-align all text */
-  align-items: flex-start;         /* children hug left edge */
-  color: #231F12;
+.start-page *,
+.start-page *::before,
+.start-page *::after {
+  box-sizing: border-box;
 }
 
-/* Headline styling */
-.introducing h1 {
-  font-size: 2.2rem;               /* ~35px, matches login header scale */
-  font-weight: 700;
-  line-height: 1.1;
-  margin: 0;                       /* we control spacing via gap */
-}
-
-/* Body paragraphs */
-.introducing p {
-  font-size: 1.1rem;               /* ~18px, matches login copy */
-  line-height: 1.5;
+.start-page h1,
+.start-page p {
   margin: 0;
 }
 
-/* 4) “about us” button: flush left, text perfectly centered */
-.introducing .btn {
-  display: inline-flex;            /* shrink-to-fit content */
-  align-items: center;             /* vertical centering */
-  justify-content: center;         /* horizontal centering */
-  white-space: nowrap;             /* never wrap the label */
-  margin: 0;                       /* flush under the copy */
-  padding: 8px 26px;               /* comfortable hit-area */
-  background: #231F12;
-  border: none;
-  border-radius: 12px;
-  color: #FFE5BA;
-  font-size: 1.75rem;              /* same as login button */
-  font-weight: 600;
-  line-height: 1;                  /* no extra line spacing */
-  cursor: pointer;
-  transition: transform 0.2s ease;
-}
-.introducing .btn:hover {
-  transform: scale(1.08);
-}
-
-/* 5) Full-screen, behind-the-content image */
-.image-wrapper {
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 900px;
-  height: 100vh;
-  z-index: 0;                      /* behind everything else */
-  pointer-events: none;
+.start-header,
+.start-footer {
   display: flex;
-  justify-content: flex-end;
-  align-items: flex-start;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  min-height: var(--bar-height);
+  padding: 0.75rem var(--gutter);
+  background: var(--sand);
 }
-.image-wrapper img {
-  width: 100%;
+
+.start-header a,
+.start-copy,
+.start-footer {
+  position: relative;
+  z-index: 1;
+}
+
+.start-logo,
+.start-login {
+  color: inherit;
+}
+
+.start-logo {
+  font-size: clamp(1.25rem, 1.667vw, 2.5rem);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.start-login,
+.start-version {
+  font-size: clamp(0.875rem, 1.042vw, 1.5rem);
+  font-weight: 700;
+}
+
+.start-login {
+  text-underline-offset: 0.17em;
+}
+
+.start-authors {
+  font-size: clamp(0.75rem, 0.833vw, 1.125rem);
+}
+
+.start-hero {
+  display: grid;
+  align-items: center;
+  padding: 3.5rem var(--gutter);
+}
+
+.start-copy {
+  width: min(27vw, 39rem);
+  font-size: clamp(1rem, 1.667vw, 2.375rem);
+  line-height: 1.28;
+}
+
+.start-copy h1 {
+  margin-bottom: 0.52em;
+  font-size: clamp(2rem, 3.333vw, 4.75rem);
+  line-height: 1.28;
+}
+
+.start-copy h1 span {
+  display: block;
+}
+
+.start-copy p {
+  max-width: 13.1em;
+  margin-bottom: 0.58em;
+}
+
+.start-button {
+  display: inline-block;
+  margin-top: 0.34em;
+  padding: 0.17em 0.86em;
+  border-radius: 0.55em;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.start-button:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.start-page a:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+
+.start-art {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 33.5%;
+  width: 65%;
   height: 100%;
-  object-fit: contain;
-  object-position: right top;
-  user-select: none;
+  object-fit: cover;
+  object-position: center top;
   pointer-events: none;
 }
 
-/* 6) Responsive tweaks */
-@media (max-width: 950px) {
-  .start-container {
-    padding: 0 24px;
-    justify-content: center;       /* center on small screens */
+/* The artwork crosses the header band on wide screens. Stack the copy and
+   illustration when the screen is too narrow or tall for that composition. */
+@media (max-width: 800px), (max-aspect-ratio: 5/4) {
+  .start-page {
+    --gutter: clamp(1rem, 6vw, 3.5rem);
   }
-  .image-wrapper {
-    width: 100vw;
+
+  .start-hero {
+    grid-template-rows: auto 1fr;
+    align-content: start;
+    padding-block: clamp(2rem, 7vw, 4rem) 0;
+    gap: clamp(1.75rem, 5vw, 3rem);
+  }
+
+  .start-copy {
+    width: auto;
+    font-size: clamp(1.0625rem, 3vw, 1.5rem);
+  }
+
+  .start-copy h1 {
+    font-size: clamp(2.25rem, 6vw, 3.5rem);
+    line-height: 1.12;
+  }
+
+  .start-copy p {
+    max-width: 28ch;
+  }
+
+  .start-button {
+    padding-block: 0.45em;
+  }
+
+  .start-art {
+    position: static;
+    display: block;
+    justify-self: center;
+    align-self: end;
+    width: min(100%, 34rem);
     height: auto;
-    max-height: 70vh;
   }
-  .image-wrapper img {
-    width: 100vw;
-    height: auto;
-    max-height: 70vh;
+
+  .start-footer {
+    flex-wrap: wrap;
   }
+}
+
+.start-about {
+  align-self: center;
+  width: min(42rem, calc(100% - 2 * var(--gutter)));
+  margin-inline: auto;
+  padding-block: 3rem;
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+
+.start-about h1 {
+  margin-bottom: 0.8rem;
+  font-size: clamp(2.25rem, 5vw, 4rem);
+  line-height: 1.12;
+}
+
+.start-about p + p {
+  margin-top: 1rem;
 }

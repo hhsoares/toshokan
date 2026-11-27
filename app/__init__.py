@@ -29,8 +29,16 @@ google = oauth.register(
 )
 # Pages
 @app.route("/")
+def start_page():
+    return render_template("start_page.html")
+
+@app.route("/login")
 def login():
     return render_template("login.html")
+
+@app.route("/about")
+def about():
+    return render_template("about.html")
 
 @app.route("/register")
 def register():

@@ -120,7 +120,7 @@
       methods: {
         logout() {
           localStorage.removeItem("user");
-          window.location.href = "/";
+          window.location.href = "/login";
         },
         goToSearch() {
           if (this.searchQuery.trim()) {
@@ -183,7 +183,7 @@
       mounted() {
         let storedUser = localStorage.getItem("user") || sessionStorage.getItem("user");
         if (!storedUser) {
-          window.location.href = "/";
+          window.location.href = "/login";
         } else {
           this.user = JSON.parse(storedUser);
           this.fetchBooks();

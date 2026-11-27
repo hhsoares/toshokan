@@ -102,7 +102,7 @@ createApp({
     },
         logout() {
       localStorage.removeItem("user");
-      window.location.href = "/";
+      window.location.href = "/login";
     },
   },
   mounted() {

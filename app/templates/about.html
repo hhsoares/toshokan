@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About Us · Toshokan 図書館</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/startPageStyle.css') }}">
+</head>
+<body class="start-page">
+  <header class="start-header">
+    <a class="start-logo" href="{{ url_for('start_page') }}">toshokan <span lang="ja">図書館</span></a>
+    <a class="start-login" href="{{ url_for('login') }}">login or register</a>
+  </header>
+
+  <main class="start-about">
+    <h1>simplicity.</h1>
+    <p>Toshokan simply means "library" in Japanese — a place not only for books, but for calm, discovery, and quiet growth. The name reflects our inspiration: spaces where knowledge flows freely, and everyone feels welcome.</p>
+    <p>We believe that good design is simple. That's why every part of Toshokan was built to be intuitive, minimal, and distraction-free — so you can focus on what truly matters: reading, learning, and exploring ideas.</p>
+    <p>Whether you're diving into manga, searching research papers, or just finding your next favorite book, Toshokan is here to support your journey — at your pace, in your space.</p>
+  </main>
+
+  <footer class="start-footer">
+    <p class="start-version">Toshokan - 2025</p>
+    <p class="start-authors" lang="pt-BR">Feito por Guilherme Pereira e Hugo Soares</p>
+  </footer>
+</body>
+</html>

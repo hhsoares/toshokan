@@ -17,7 +17,7 @@ createApp({
   methods: {
     logout() {
       localStorage.removeItem("user");
-      window.location.href = "/";
+      window.location.href = "/login";
     },
     goToSearch() {
       if (this.searchQuery.trim()) {
@@ -33,7 +33,7 @@ createApp({
     console.log("storedUser:", storedUser);
 
     if (!storedUser) {
-      window.location.href = "/";
+      window.location.href = "/login";
     } else {
       this.user = JSON.parse(storedUser);
     }

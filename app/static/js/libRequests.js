@@ -95,13 +95,13 @@ createApp({
     logout() {
       sessionStorage.removeItem("user");
       localStorage.removeItem("user");
-      window.location.href = "/";
+      window.location.href = "/login";
     }
   },
 
   mounted() {
     if (!this.user) {
-      window.location.href = "/";
+      window.location.href = "/login";
       return;
     }
     this.loadRequests();

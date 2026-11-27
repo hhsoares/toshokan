@@ -84,7 +84,7 @@ createApp({
     logout() {
       sessionStorage.removeItem("user");
       localStorage.removeItem("user");
-      window.location.href = "/";
+      window.location.href = "/login";
     },
     deleteBook(book) {
       const confirmDelete = confirm(`Delete book "${book.name}"?`);
@@ -138,7 +138,7 @@ createApp({
     }
   },
   mounted() {
-    if (!this.user) return (window.location.href = "/");
+    if (!this.user) return (window.location.href = "/login");
     this.loadBooks();
   }
 }).mount("#app");
