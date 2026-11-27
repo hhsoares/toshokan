@@ -17,6 +17,15 @@ function message(text) {
   status.hidden = !text;
 }
 
+function fitScreenScale(page) {
+  // The outer box stays the same size when scrollbars appear at higher zoom levels.
+  const box = reader.getBoundingClientRect();
+  const style = getComputedStyle(reader);
+  const width = Math.floor(box.width - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight));
+  const height = Math.floor(box.height - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom));
+  return Math.min(Math.max(1, width) / page.width, Math.max(1, height) / page.height);
+}
+
 async function renderPage(resetScroll = false) {
   const id = ++revision;
   activeRender?.cancel();
@@ -25,8 +34,7 @@ async function renderPage(resetScroll = false) {
     if (id !== revision) return;
 
     const actual = page.getViewport({ scale: 1 });
-    const availableWidth = Math.max(1, reader.clientWidth - 24);
-    const scale = Math.min(availableWidth, 1200) / actual.width * Number(zoom.value);
+    const scale = fitScreenScale(actual) * Number(zoom.value);
     const viewport = page.getViewport({ scale });
     const outputScale = Math.min(
       window.devicePixelRatio || 1,
@@ -115,12 +123,13 @@ async function openPdf() {
     });
 
     if ("ResizeObserver" in window) {
-      let width = reader.clientWidth;
+      let { width, height } = reader.getBoundingClientRect();
       new ResizeObserver(() => {
-        if (reader.clientWidth === width) return;
-        width = reader.clientWidth;
+        const size = reader.getBoundingClientRect();
+        if (size.width === width && size.height === height) return;
+        ({ width, height } = size);
         renderPage();
-      }).observe(reader);
+      }).observe(reader, { box: "border-box" });
     }
     goToPage(1);
   } catch (error) {

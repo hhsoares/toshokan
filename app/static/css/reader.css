@@ -85,6 +85,8 @@
 :focus-visible { outline: 2px solid #4b3519; outline-offset: 3px; }
 
 #reader-page.pdf-pages {
+  display: flex;
+  flex-direction: column;
   width: 100%;
   overflow: auto;
   padding: 12px;
@@ -93,7 +95,8 @@
 
 .pdf-pages canvas {
   display: block;
-  margin-inline: auto;
+  flex: none;
+  margin: auto;
   background: white;
 }
 
