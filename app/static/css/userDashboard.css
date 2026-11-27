@@ -145,6 +145,9 @@ main h1 { margin: 0 0 1.4rem; font-size: 1.5rem; }
 .modal-info { overflow-wrap: anywhere; }
 .modal-info h2 { margin: 0 0 0.45rem; font-size: 1.5rem; }
 .modal-info p { margin: 0 0 0.75rem; }
+.book-description { max-height: 10em; overflow-y: auto; white-space: pre-line; }
+.book-edit-link { display: inline-block; margin: 0.5rem 0.6rem; }
+.modal-info .book-source { margin-top: 0.75rem; font-size: 0.875rem; }
 .modal-info .book-isbn {
   margin-top: 1.25rem;
   padding-top: 0.85rem;

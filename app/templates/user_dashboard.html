@@ -71,7 +71,18 @@
                   {% if book.author %}<p>{{ book.author }}</p>{% endif %}
                   <p>{{ book.format | upper }}</p>
                   {% if book.isbn %}<p class="book-isbn"><strong>ISBN</strong> {{ book.isbn }}</p>{% endif %}
+                  {% if book.publisher or book.published or book.language %}
+                    <p>{{ [book.publisher, book.published, book.language] | select | join(' · ') }}</p>
+                  {% endif %}
+                  {% if book.subjects %}<p><strong>Subjects:</strong> {{ book.subjects }}</p>{% endif %}
+                  {% if book.description %}<p class="book-description">{{ book.description }}</p>{% endif %}
                   <a class="read-btn" href="{{ url_for('books.reader', book_id=book.id) }}">read</a>
+                  {% if user.is_librarian %}
+                    <a class="book-edit-link" href="{{ url_for('metadata.edit', book_id=book.id) }}">edit metadata</a>
+                  {% endif %}
+                  {% if book.source_path %}
+                    <p class="book-source"><a href="https://openlibrary.org{{ book.source_path }}" rel="noreferrer">Open Library record</a></p>
+                  {% endif %}
                 </div>
               </div>
             </dialog>

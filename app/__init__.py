@@ -3,16 +3,20 @@ from authlib.integrations.flask_client import OAuth
 from flask_pymongo import PyMongo
 from flask_cors import CORS
 from dotenv import load_dotenv
-from app.catalog import list_books
+from secrets import token_hex
+from app.auth import admin_required
+from app.metadata import catalog_with_metadata
 import os
 
 # Load env variables
 load_dotenv()
 
 app = Flask(__name__)
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 CORS(app)
 
-app.secret_key = os.getenv("FLASK_SECRET_KEY") or "random_secret"
+secret = os.getenv("FLASK_SECRET_KEY", "")
+app.secret_key = secret if len(secret) >= 32 and len(set(secret)) >= 12 else token_hex(32)
 app.config["MONGO_URI"] = os.getenv("MONGO_URI")
 mongo = PyMongo(app)
 app.mongo = mongo
@@ -54,14 +58,12 @@ def dashboard():
     user = session.get("user")
     if not user:
         return redirect(url_for("login"))
-    return render_template("user_dashboard.html", user=user, books=list_books(), query="")
+    return render_template("user_dashboard.html", user=user, books=catalog_with_metadata(), query="")
 
 @app.route("/librarian-dashboard")
+@admin_required
 def librarian_dashboard():
-    user = session.get("user")
-    if not user or not user.get("is_librarian"):
-        return redirect(url_for("login"))
-    return render_template("lib_dashboard.html", user=user)
+    return render_template("lib_dashboard.html", user=session["user"])
 
 @app.route("/health")
 def health():
@@ -128,31 +130,22 @@ def search_page():
     if not user:
         return redirect(url_for("login"))
     query = request.args.get("q", "").strip()
-    books = [book for book in list_books() if book.matches(query)]
+    books = [book for book in catalog_with_metadata() if book.matches(query)]
     return render_template("user_dashboard.html", user=user, books=books, query=query)
 
 @app.route("/librarian/users")
+@admin_required
 def librarian_users_page():
-    user = session.get("user")
-    if not user or not user.get("is_librarian"):
-        return redirect(url_for("login"))
-    return render_template("lib_users.html", user=user)
-
-@app.route("/librarian/books")
-def librarian_books_page():
-    user = session.get("user")
-    if not user or not user.get("is_librarian"):
-        return redirect(url_for("login"))
-    return redirect(url_for("dashboard"))
+    return render_template("lib_users.html", user=session["user"])
 
 @app.route("/librarian/requests")
+@admin_required
 def librarian_requests_page():
-    user = session.get("user")
-    if not user or not user.get("is_librarian"):
-        return redirect(url_for("login"))
-    return render_template("lib_requests.html", user=user)
+    return render_template("lib_requests.html", user=session["user"])
 
 from app.routes.books import books_bp
+from app.routes.metadata import metadata_bp
 from app.routes.users import users_bp
 app.register_blueprint(books_bp, url_prefix="/books")
+app.register_blueprint(metadata_bp, url_prefix="/librarian/books")
 app.register_blueprint(users_bp, url_prefix="/users")

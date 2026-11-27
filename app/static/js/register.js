@@ -9,7 +9,6 @@ createApp({
       email: '',
       password: '',
       confirm_password: '',
-      is_librarian: false,
     };
   },
   methods: {
@@ -28,11 +27,10 @@ createApp({
         email: this.email,
         password: this.password,
         confirm_password: this.confirm_password,
-        is_librarian: this.is_librarian,
       };
 
       try {
-        const response = await fetch('http://127.0.0.1:5000/users/', {
+        const response = await fetch('/users/', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',

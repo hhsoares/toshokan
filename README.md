@@ -35,6 +35,12 @@ Coloque os arquivos `.epub` e `.pdf` diretamente na pasta `books/`, ao lado de `
 
 Entre no Toshokan, clique na capa de um livro e selecione **read**. O MongoDB continua armazenando as contas. Os arquivos do acervo ficam no sistema de arquivos e são ignorados pelo Git.
 
+## Editar capas e metadados
+
+Entre como administrador e abra **book metadata**. Selecione um livro e busque no Open Library por ISBN ou por título e autor. Em **Review match**, confira a edição, ajuste os campos e escolha se deseja usar a capa encontrada. Para livros ausentes no Open Library, é possível editar os campos e enviar uma imagem de capa.
+
+As alterações ficam na coleção `catalog_metadata` do MongoDB. O arquivo PDF ou EPUB permanece na pasta `books/` com o mesmo conteúdo. Use `OPEN_LIBRARY_CONTACT` no `.env` para identificar o projeto para o serviço em instalações que fazem consultas frequentes.
+
 ## Instalação e execução:
 
 ### Acessar a pasta do projeto
@@ -71,8 +77,9 @@ pip install -r requirements.txt
 ### Criar um arquivo .env com suas configurações:
 ```
 MONGO_URI="mongodb+srv://<seu_username>:<sua_senha>@<seu_cluster>/LibraryDb?retryWrites=true&w=majority&appName=LibraryDb"
-FLASK_SECRET_KEY=1234
+FLASK_SECRET_KEY=<chave_aleatoria_com_pelo_menos_32_caracteres>
 ```
+Para gerar a chave de sessão, execute `python -c "import secrets; print(secrets.token_hex(32))"`.
 Para pegar a URI corretamente, no Mongo Atlas, pegue a conexão para Python (irá conter seu usuário, sua senha e o seu cluster) e altere a parte final (após o .net) para /LibraryDb?retryWrites=true&w=majority&appName=LibraryDb
 
 ### Iniciar o servidor:

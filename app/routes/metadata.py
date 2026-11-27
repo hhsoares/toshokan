@@ -1,0 +1,158 @@
+from datetime import datetime, timezone
+from secrets import compare_digest, token_urlsafe
+
+from flask import Blueprint, abort, redirect, render_template, request, session, url_for
+from pymongo import timeout
+from pymongo.errors import PyMongoError
+
+from app.auth import admin_required
+from app.metadata import (
+    FIELD_LIMITS,
+    MAX_IMAGE_BYTES,
+    catalog_with_metadata,
+    merge_metadata,
+    metadata_collection,
+    prepare_cover,
+    saved_metadata,
+)
+from app.open_library import (
+    LookupUnavailable,
+    clean_isbn,
+    cover_url,
+    fetch_cover,
+    search_books,
+    source_path,
+    work_details,
+)
+from app.routes.books import get_book
+
+
+metadata_bp = Blueprint("metadata", __name__)
+FIELD_LABELS = {
+    "title": "Title",
+    "author": "Author",
+    "isbn": "ISBN",
+    "publisher": "Publisher",
+    "published": "Publication date",
+    "language": "Language",
+    "subjects": "Subjects",
+    "description": "Description",
+}
+
+
+@metadata_bp.get("")
+@admin_required
+def index():
+    return render_template("admin_metadata.html", books=catalog_with_metadata())
+
+
+@metadata_bp.route("/<book_id>/metadata", methods=["GET", "POST"])
+@admin_required
+def edit(book_id):
+    original = get_book(book_id)
+    saved = saved_metadata(book_id)
+    book = merge_metadata(original, saved)
+    draft = {field: getattr(book, field) for field in FIELD_LIMITS}
+    source = source_path(book.source_path)
+    query = {field: draft[field] for field in ("title", "author", "isbn")}
+    results = None
+    reviewed = None
+    image_id = None
+    error = ""
+    status = 200
+    if "metadata_csrf" not in session:
+        session["metadata_csrf"] = token_urlsafe(32)
+
+    if request.method == "POST":
+        request.max_content_length = MAX_IMAGE_BYTES + 65536
+        token = request.form.get("csrf", "")
+        if not compare_digest(token.encode(), session["metadata_csrf"].encode()):
+            abort(403)
+
+        draft = {field: request.form.get(field, "").strip() for field in FIELD_LIMITS}
+        source = source_path(request.form.get("source_path"))
+        image_id = request.form.get("cover_id", type=int)
+        try:
+            if not draft["title"]:
+                raise ValueError("Enter a title.")
+            for field, max_length in FIELD_LIMITS.items():
+                if len(draft[field]) > max_length:
+                    raise ValueError(f"{FIELD_LABELS[field]} is too long.")
+            if draft["isbn"]:
+                draft["isbn"] = clean_isbn(draft["isbn"])
+                if not draft["isbn"]:
+                    raise ValueError("Enter a 10-digit or 13-digit ISBN.")
+
+            changes = {
+                **draft,
+                "source_path": source,
+                "updated_at": datetime.now(timezone.utc),
+                "updated_by": session["user"]["email"],
+            }
+            update = {"$set": changes}
+            mode = request.form.get("cover_action", "keep")
+            upload = request.files.get("cover_upload")
+            if upload and upload.filename:
+                changes["cover_data"] = prepare_cover(upload.read(MAX_IMAGE_BYTES + 1))
+                changes["has_saved_cover"] = True
+            elif mode == "online":
+                changes["cover_data"] = prepare_cover(fetch_cover(image_id))
+                changes["has_saved_cover"] = True
+            elif mode == "original":
+                changes["has_saved_cover"] = False
+                update["$unset"] = {"cover_data": ""}
+            with timeout(5):
+                metadata_collection().update_one({"_id": book_id}, update, upsert=True)
+        except ValueError as exc:
+            error, status = str(exc), 400
+        except LookupUnavailable as exc:
+            error, status = str(exc) + " You can keep the current cover or upload an image.", 502
+        except PyMongoError:
+            error, status = "The changes could not be saved. Try again shortly.", 503
+        else:
+            return redirect(url_for("metadata.edit", book_id=book_id, saved="1"), code=303)
+
+    elif request.args.get("search") == "1":
+        query = {field: request.args.get(field, "").strip()[:FIELD_LIMITS[field]]
+                 for field in query}
+        isbn = clean_isbn(query["isbn"])
+        if query["isbn"] and not isbn:
+            error = "Enter a valid ISBN or clear the field to search by title and author."
+        elif not (query["title"] or query["author"] or isbn):
+            error = "Enter a title, author, or ISBN."
+        else:
+            try:
+                results = search_books(query["title"], query["author"], isbn)
+                reviewed = next(
+                    (item for item in results if item["source_path"] == request.args.get("review")),
+                    None,
+                )
+                if reviewed:
+                    image_id = reviewed["cover_id"]
+                    source = reviewed["source_path"]
+                    draft.update({field: reviewed[field][:FIELD_LIMITS[field]]
+                                  for field in FIELD_LIMITS if reviewed.get(field)})
+                    try:
+                        details = work_details(reviewed["work_path"])
+                        draft.update({field: value for field, value in details.items() if value})
+                    except LookupUnavailable:
+                        error = "The description and subjects could not be loaded. You can still review this match."
+            except LookupUnavailable as exc:
+                error, status = str(exc), 502
+
+    return render_template(
+        "admin_metadata.html",
+        book=book,
+        draft=draft,
+        source=source,
+        search=query,
+        results=results,
+        reviewed=reviewed,
+        online_cover=cover_url(image_id),
+        cover_id=image_id,
+        cover_url=cover_url,
+        fields=FIELD_LABELS,
+        limits=FIELD_LIMITS,
+        error=error,
+        show_saved=request.method == "GET" and request.args.get("saved") == "1",
+    ), status

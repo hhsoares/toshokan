@@ -1,13 +1,15 @@
 from flask import Blueprint, request, jsonify, current_app, session
 from bson import ObjectId
 from datetime import datetime, timedelta
+from app.auth import admin_required
 
 users_bp = Blueprint("users", __name__)
 
 @users_bp.route("/", methods=["GET"])
+@admin_required
 def get_users():
     db = current_app.mongo.db
-    users = list(db.users.find())
+    users = list(db.users.find({}, {"password": 0}))
     for user in users:
         user["_id"] = str(user["_id"])
     return jsonify(users)
@@ -18,8 +20,10 @@ def add_user():
     data = request.get_json()
 
     required_fields = {"first_name", "last_name", "email", "password", "confirm_password"}
-    if not required_fields.issubset(data):
+    if not isinstance(data, dict) or not required_fields.issubset(data):
         return {"error": "Missing required fields"}, 400
+    if not all(isinstance(data[field], str) and data[field].strip() for field in required_fields):
+        return {"error": "Invalid registration fields"}, 400
 
     if data["password"] != data["confirm_password"]:
         return {"error": "Passwords do not match"}, 400
@@ -32,7 +36,7 @@ def add_user():
         "last_name": data["last_name"],
         "email": data["email"],
         "password": data["password"],
-        "is_librarian": data.get("is_librarian", False),
+        "is_librarian": False,
         "status": "pending"
     }
 
@@ -45,7 +49,8 @@ def login_user():
     db = current_app.mongo.db
     data = request.get_json()
 
-    if "email" not in data or "password" not in data:
+    if not isinstance(data, dict) or not all(isinstance(data.get(field), str) and data[field]
+                                              for field in ("email", "password")):
         return {"error": "Missing email or password"}, 400
 
     user = db.users.find_one({"email": data["email"]})
@@ -68,14 +73,16 @@ def login_user():
     return {"message": "Login successful", "user": user_info}, 200
 
 @users_bp.route("/pending", methods=["GET"])
+@admin_required
 def get_pending_users():
     db = current_app.mongo.db
-    users = list(db.user_requests.find({"status": "pending"}))
+    users = list(db.user_requests.find({"status": "pending"}, {"password": 0}))
     for user in users:
         user["_id"] = str(user["_id"])
     return jsonify(users)
 
 @users_bp.route("/approve/<user_id>", methods=["POST"])
+@admin_required
 def approve_user(user_id):
     db = current_app.mongo.db
     request_doc = db.user_requests.find_one({"_id": ObjectId(user_id)})
@@ -83,18 +90,21 @@ def approve_user(user_id):
         return {"error": "Request not found"}, 404
 
     request_doc.pop("_id")
+    request_doc["is_librarian"] = False
     db.users.insert_one(request_doc)
     db.user_requests.delete_one({"_id": ObjectId(user_id)})
 
     return {"message": "User approved and account created"}, 200
 
 @users_bp.route("/refuse/<user_id>", methods=["POST"])
+@admin_required
 def refuse_user(user_id):
     db = current_app.mongo.db
     db.user_requests.delete_one({"_id": ObjectId(user_id)})
     return {"message": "User request refused and removed"}, 200
 
 @users_bp.route("/suspend/<user_id>", methods=["POST"])
+@admin_required
 def suspend_user(user_id):
     db = current_app.mongo.db
     data = request.get_json()
@@ -124,6 +134,7 @@ def suspend_user(user_id):
 
 
 @users_bp.route("/unsuspend/<user_id>", methods=["POST"])
+@admin_required
 def unsuspend_user(user_id):
     db = current_app.mongo.db
     db.users.update_one(
@@ -133,9 +144,14 @@ def unsuspend_user(user_id):
     return {"message": "User unsuspended"}, 200
 
 @users_bp.route("/<user_id>", methods=["PATCH"])
+@admin_required
 def update_user(user_id):
     db = current_app.mongo.db
     data = request.get_json()
+    if not isinstance(data, dict):
+        return {"error": "Invalid data"}, 400
+    if "is_librarian" in data and not isinstance(data["is_librarian"], bool):
+        return {"error": "Invalid role"}, 400
     update = {}
     for field in ["first_name", "last_name", "email", "is_librarian"]:
         if field in data:

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Book metadata · Toshokan</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/userDashboard.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/adminMetadata.css') }}">
+</head>
+<body class="metadata-page">
+  <header class="metadata-header">
+    <a class="logo" href="{{ url_for('librarian_dashboard') }}">toshokan <span lang="ja">図書館</span></a>
+    <nav aria-label="Library administration">
+      <a href="{{ url_for('metadata.index') }}">Book metadata</a>
+      <a href="{{ url_for('dashboard') }}">View library</a>
+    </nav>
+  </header>
+  <main class="metadata-main">
+    {% if book is not defined %}
+      <h1>Book metadata</h1>
+      <ul class="metadata-list">
+        {% for item in books %}
+          <li>
+            <a class="metadata-book" href="{{ url_for('metadata.edit', book_id=item.id) }}">
+              {% if item.has_cover %}
+                <img src="{{ url_for('books.cover', book_id=item.id) }}" alt="" loading="lazy">
+              {% else %}
+                <span class="metadata-cover-empty" aria-hidden="true"></span>
+              {% endif %}
+              <span><strong>{{ item.title }}</strong>
+                <small>{{ item.author }}{% if item.author %} · {% endif %}{{ item.format | upper }}</small>
+              </span>
+            </a>
+          </li>
+        {% else %}
+          <li>There are no books in the library yet.</li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <a class="metadata-back" href="{{ url_for('metadata.index') }}">← All books</a>
+      <h1>{{ book.title }}</h1>
+      {% if show_saved %}<p class="metadata-notice" role="status">Metadata saved to the library.</p>{% endif %}
+      {% if error %}<p class="metadata-notice error" role="alert">{{ error }}</p>{% endif %}
+
+      <div class="metadata-layout">
+        <section class="metadata-panel" aria-labelledby="lookup-heading">
+          <h2 id="lookup-heading">Search Open Library</h2>
+          <form class="metadata-form" method="get" action="{{ url_for('metadata.edit', book_id=book.id) }}">
+            <input type="hidden" name="search" value="1">
+            <label>Title <input type="search" name="title" value="{{ search.title }}" maxlength="{{ limits.title }}"></label>
+            <label>Author <input type="search" name="author" value="{{ search.author }}" maxlength="{{ limits.author }}"></label>
+            <label>ISBN <input type="search" name="isbn" value="{{ search.isbn }}" maxlength="{{ limits.isbn }}" aria-describedby="isbn-hint"></label>
+            <small id="isbn-hint">Clear the ISBN to search by title and author.</small>
+            <button class="metadata-button" type="submit">Search</button>
+          </form>
+          {% if results is not none %}
+            <h3>Matches</h3>
+            {% if results %}
+              <ul class="metadata-list">
+                {% for result in results %}
+                  <li class="metadata-match">
+                    {% if result.cover_id %}
+                      <img src="{{ cover_url(result.cover_id) }}" alt="" referrerpolicy="no-referrer" loading="lazy">
+                    {% else %}
+                      <span class="metadata-cover-empty" aria-hidden="true"></span>
+                    {% endif %}
+                    <div>
+                      <strong>{{ result.title }}</strong>
+                      {% if result.author %}<small>{{ result.author }}</small>{% endif %}
+                      {% set edition = [result.publisher, result.published, result.language] | select | join(' · ') %}
+                      {% if edition %}<small>{{ edition }}</small>{% endif %}
+                      {% if result.isbn %}<small>ISBN {{ result.isbn }}</small>{% endif %}
+                      <a href="{{ url_for('metadata.edit', book_id=book.id, search='1', title=search.title,
+                                          author=search.author, isbn=search.isbn, review=result.source_path) }}#metadata-editor">Review match</a>
+                    </div>
+                  </li>
+                {% endfor %}
+              </ul>
+            {% else %}
+              <p>No matches. Try a shorter title or make your changes in the editor.</p>
+            {% endif %}
+          {% endif %}
+        </section>
+
+        <section class="metadata-panel" id="metadata-editor" aria-labelledby="editor-heading">
+          <h2 id="editor-heading">Edit metadata</h2>
+          {% if reviewed %}<p>Review the suggested fields before saving.</p>{% endif %}
+          <div class="metadata-covers">
+            {% if book.has_cover %}
+              <figure>
+                <img src="{{ url_for('books.cover', book_id=book.id) }}" alt="">
+                <figcaption>Current cover</figcaption>
+              </figure>
+            {% endif %}
+            {% if online_cover %}
+              <figure>
+                <img src="{{ online_cover }}" alt="" referrerpolicy="no-referrer">
+                <figcaption>Open Library cover</figcaption>
+              </figure>
+            {% endif %}
+          </div>
+
+          <form class="metadata-form" method="post" enctype="multipart/form-data"
+                action="{{ url_for('metadata.edit', book_id=book.id) }}">
+            <input type="hidden" name="csrf" value="{{ session.metadata_csrf }}">
+            <input type="hidden" name="source_path" value="{{ source }}">
+            {% if cover_id %}<input type="hidden" name="cover_id" value="{{ cover_id }}">{% endif %}
+            {% for field, label in fields.items() %}
+              <label>{{ label }}
+                {% if field in ('description', 'subjects') %}
+                  <textarea name="{{ field }}" maxlength="{{ limits[field] }}" rows="{{ 5 if field == 'description' else 2 }}">{{ draft[field] }}</textarea>
+                {% else %}
+                  <input name="{{ field }}" value="{{ draft[field] }}" maxlength="{{ limits[field] }}"{% if field == 'title' %} required{% endif %}>
+                {% endif %}
+              </label>
+            {% endfor %}
+            {% if source %}
+              <a class="metadata-source" href="https://openlibrary.org{{ source }}" rel="noreferrer">View source on Open Library</a>
+            {% endif %}
+            <label>Cover
+              <select name="cover_action">
+                <option value="keep">Keep current cover</option>
+                {% if online_cover %}<option value="online"{% if reviewed %} selected{% endif %}>Use Open Library cover</option>{% endif %}
+                {% if book.has_saved_cover %}<option value="original">Restore cover from book file</option>{% endif %}
+              </select>
+            </label>
+            <label>Or upload a cover <input type="file" name="cover_upload" accept="image/jpeg,image/png,image/webp,image/gif"></label>
+            <small>Up to 5 MB. An uploaded image takes priority over the cover selection.</small>
+            <button class="metadata-button" type="submit">Save metadata</button>
+          </form>
+        </section>
+      </div>
+    {% endif %}
+  </main>
+</body>
+</html>

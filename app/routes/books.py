@@ -5,6 +5,7 @@ from flask import Blueprint, abort, jsonify, make_response, redirect, render_tem
 from flask import request, send_file, session, url_for
 
 from app.catalog import BOOK_ERRORS, MAX_COVER_SIZE, list_books, read_entry
+from app.metadata import catalog_with_metadata, merge_metadata, saved_metadata
 from app.pdfs import pdf_cover
 
 
@@ -50,8 +51,14 @@ def get_books():
             "image": url_for("books.cover", book_id=book.id) if book.has_cover else "",
             "read_url": url_for("books.reader", book_id=book.id),
             "format": book.format,
+            "isbn": book.isbn,
+            "publisher": book.publisher,
+            "published": book.published,
+            "language": book.language,
+            "subjects": book.subjects,
+            "description": book.description,
         }
-        for book in list_books()
+        for book in catalog_with_metadata()
         if book.matches(query)
     ])
 
@@ -62,6 +69,7 @@ def reader(book_id):
         return redirect(url_for("login"))
 
     book = get_book(book_id)
+    book = merge_metadata(book, saved_metadata(book_id))
     response = make_response(render_template("reader.html", book=book))
     policy = READER_POLICY
     if book.format == "pdf":
@@ -89,6 +97,9 @@ def cover(book_id):
         abort(401)
 
     book = get_book(book_id)
+    imported_cover = saved_metadata(book_id, cover_only=True).get("cover_data")
+    if imported_cover:
+        return private_file(BytesIO(imported_cover), "image/jpeg")
     if not book.has_cover:
         abort(404)
     try:

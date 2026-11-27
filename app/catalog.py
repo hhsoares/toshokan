@@ -32,6 +32,13 @@ class Ebook:
     isbn: str = ""
     cover_path: str = ""
     cover_type: str = ""
+    publisher: str = ""
+    published: str = ""
+    language: str = ""
+    subjects: str = ""
+    description: str = ""
+    source_path: str = ""
+    has_saved_cover: bool = False
 
     @property
     def format(self):
@@ -39,10 +46,10 @@ class Ebook:
 
     @property
     def has_cover(self):
-        return self.format == "pdf" or bool(self.cover_path)
+        return self.has_saved_cover or self.format == "pdf" or bool(self.cover_path)
 
     def matches(self, query):
-        details = " ".join((self.title, self.author, self.isbn, self.format))
+        details = " ".join((self.title, self.author, self.isbn, self.format, self.subjects))
         return normalize("NFC", query).casefold() in normalize("NFC", details).casefold()
 
 
