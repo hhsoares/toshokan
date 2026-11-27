@@ -44,7 +44,7 @@
     {% if books %}
       <ul class="book-grid">
         {% for book in books %}
-          {% set cover_url = url_for('books.cover', book_id=book.id) if book.cover_path else '' %}
+          {% set cover_url = url_for('books.cover', book_id=book.id) if book.has_cover else '' %}
           <li>
             <button class="book" type="button" data-dialog="details-{{ book.id }}" aria-haspopup="dialog">
               {% if cover_url %}
@@ -69,6 +69,7 @@
                 <div class="modal-info">
                   <h2 id="title-{{ book.id }}">{{ book.title }}</h2>
                   {% if book.author %}<p>{{ book.author }}</p>{% endif %}
+                  <p>{{ book.format | upper }}</p>
                   {% if book.isbn %}<p class="book-isbn"><strong>ISBN</strong> {{ book.isbn }}</p>{% endif %}
                   <a class="read-btn" href="{{ url_for('books.reader', book_id=book.id) }}">read</a>
                 </div>

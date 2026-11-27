@@ -4,7 +4,8 @@ from zipfile import ZipFile
 from flask import Blueprint, abort, jsonify, make_response, redirect, render_template
 from flask import request, send_file, session, url_for
 
-from app.epubs import EPUB_ERRORS, MAX_COVER_SIZE, list_ebooks, read_entry
+from app.catalog import BOOK_ERRORS, MAX_COVER_SIZE, list_books, read_entry
+from app.pdfs import pdf_cover
 
 
 books_bp = Blueprint("books", __name__)
@@ -19,8 +20,8 @@ READER_POLICY = (
 )
 
 
-def get_ebook(book_id):
-    for book in list_ebooks():
+def get_book(book_id):
+    for book in list_books():
         if book.id == book_id:
             return book
     abort(404)
@@ -46,10 +47,11 @@ def get_books():
             "name": book.title,
             "author": book.author,
             "isbn13": book.isbn if len(book.isbn) == 13 else "",
-            "image": url_for("books.cover", book_id=book.id) if book.cover_path else "",
+            "image": url_for("books.cover", book_id=book.id) if book.has_cover else "",
             "read_url": url_for("books.reader", book_id=book.id),
+            "format": book.format,
         }
-        for book in list_ebooks()
+        for book in list_books()
         if book.matches(query)
     ])
 
@@ -59,8 +61,12 @@ def reader(book_id):
     if not session.get("user"):
         return redirect(url_for("login"))
 
-    response = make_response(render_template("reader.html", book=get_ebook(book_id)))
-    response.headers["Content-Security-Policy"] = READER_POLICY
+    book = get_book(book_id)
+    response = make_response(render_template("reader.html", book=book))
+    policy = READER_POLICY
+    if book.format == "pdf":
+        policy += "; worker-src 'self'; script-src 'self' 'wasm-unsafe-eval'"
+    response.headers["Content-Security-Policy"] = policy
     return response
 
 
@@ -69,9 +75,10 @@ def ebook_file(book_id):
     if not session.get("user"):
         abort(401)
 
-    book = get_ebook(book_id)
+    book = get_book(book_id)
+    mime = "application/pdf" if book.format == "pdf" else "application/epub+zip"
     try:
-        return private_file(book.path, "application/epub+zip", as_attachment=True)
+        return private_file(book.path, mime, as_attachment=True)
     except FileNotFoundError:
         abort(404)
 
@@ -81,12 +88,16 @@ def cover(book_id):
     if not session.get("user"):
         abort(401)
 
-    book = get_ebook(book_id)
-    if not book.cover_path:
+    book = get_book(book_id)
+    if not book.has_cover:
         abort(404)
     try:
+        if book.format == "pdf":
+            stat = book.path.stat()
+            image = pdf_cover(book.path, stat.st_mtime_ns, stat.st_size)
+            return private_file(BytesIO(image), "image/jpeg")
         with ZipFile(book.path) as archive:
             image = read_entry(archive, book.cover_path, MAX_COVER_SIZE)
-    except EPUB_ERRORS:
+    except BOOK_ERRORS:
         abort(404)
     return private_file(BytesIO(image), book.cover_type)

@@ -5,3 +5,5 @@ python-dotenv
 flask-cors
 authlib
 requests
+pypdfium2==5.15.2
+Pillow>=11.3,<13

@@ -3,7 +3,7 @@ from authlib.integrations.flask_client import OAuth
 from flask_pymongo import PyMongo
 from flask_cors import CORS
 from dotenv import load_dotenv
-from app.epubs import list_ebooks
+from app.catalog import list_books
 import os
 
 # Load env variables
@@ -54,7 +54,7 @@ def dashboard():
     user = session.get("user")
     if not user:
         return redirect(url_for("login"))
-    return render_template("user_dashboard.html", user=user, books=list_ebooks(), query="")
+    return render_template("user_dashboard.html", user=user, books=list_books(), query="")
 
 @app.route("/librarian-dashboard")
 def librarian_dashboard():
@@ -128,7 +128,7 @@ def search_page():
     if not user:
         return redirect(url_for("login"))
     query = request.args.get("q", "").strip()
-    books = [book for book in list_ebooks() if book.matches(query)]
+    books = [book for book in list_books() if book.matches(query)]
     return render_template("user_dashboard.html", user=user, books=books, query=query)
 
 @app.route("/librarian/users")

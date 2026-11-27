@@ -1,13 +1,18 @@
 from dataclasses import dataclass
 from functools import lru_cache
 from hashlib import sha256
+from os import fsencode
 from pathlib import Path
 from posixpath import dirname, join, normpath
+from unicodedata import normalize
 from urllib.parse import unquote, urlsplit
 from xml.etree import ElementTree
 from zipfile import BadZipFile, ZipFile
 
 from flask import current_app
+from pypdfium2 import PdfiumError
+
+from app.pdfs import pdf_metadata
 
 
 BOOKS_DIR = Path(__file__).resolve().parent.parent / "books"
@@ -15,6 +20,7 @@ MAX_XML_SIZE = 2 * 1024 * 1024
 MAX_COVER_SIZE = 10 * 1024 * 1024
 COVER_TYPES = {"image/jpeg", "image/png", "image/gif", "image/webp"}
 EPUB_ERRORS = (BadZipFile, ElementTree.ParseError, KeyError, OSError, RuntimeError, ValueError)
+BOOK_ERRORS = (*EPUB_ERRORS, PdfiumError)
 
 
 @dataclass(frozen=True)
@@ -27,8 +33,17 @@ class Ebook:
     cover_path: str = ""
     cover_type: str = ""
 
+    @property
+    def format(self):
+        return self.path.suffix[1:].lower()
+
+    @property
+    def has_cover(self):
+        return self.format == "pdf" or bool(self.cover_path)
+
     def matches(self, query):
-        return query.casefold() in " ".join((self.title, self.author, self.isbn)).casefold()
+        details = " ".join((self.title, self.author, self.isbn, self.format))
+        return normalize("NFC", query).casefold() in normalize("NFC", details).casefold()
 
 
 def read_entry(archive, name, max_size):
@@ -89,6 +104,11 @@ def find_cover(archive, package, package_path, metadata):
 @lru_cache(maxsize=256)
 def read_metadata(path, mtime_ns, size):
     # The file's modification time and size invalidate cached metadata on replacement.
+    book_id = sha256(fsencode(path.name)).hexdigest()[:24]
+    if path.suffix.lower() == ".pdf":
+        title, author = pdf_metadata(path)
+        return Ebook(id=book_id, path=path, title=title, author=author)
+
     with ZipFile(path) as archive:
         if read_entry(archive, "mimetype", 64).strip() != b"application/epub+zip":
             raise ValueError("File is not an EPUB")
@@ -106,7 +126,7 @@ def read_metadata(path, mtime_ns, size):
                    if item.text and item.text.strip()]
         cover_path, cover_type = find_cover(archive, package, package_path, metadata)
         return Ebook(
-            id=sha256(path.name.encode("utf-8")).hexdigest()[:24],
+            id=book_id,
             path=path,
             title=metadata.findtext("{*}title", "").strip() or path.stem,
             author=", ".join(dict.fromkeys(authors)),
@@ -116,20 +136,20 @@ def read_metadata(path, mtime_ns, size):
         )
 
 
-def list_ebooks():
+def list_books():
     directory = Path(current_app.config.get("BOOKS_DIR", BOOKS_DIR))
     if not directory.is_dir():
         return []
 
     catalog = []
     for path in directory.iterdir():
-        if path.suffix.lower() != ".epub" or path.name.startswith("."):
+        if path.suffix.lower() not in {".epub", ".pdf"} or path.name.startswith("."):
             continue
         try:
             if path.is_symlink() or not path.is_file():
                 continue
             stat = path.stat()
             catalog.append(read_metadata(path, stat.st_mtime_ns, stat.st_size))
-        except EPUB_ERRORS as error:
-            current_app.logger.warning("Skipping EPUB %s (%s)", path.name, type(error).__name__)
+        except BOOK_ERRORS as error:
+            current_app.logger.warning("Skipping book %s (%s)", path.name, type(error).__name__)
     return sorted(catalog, key=lambda book: book.title.casefold())

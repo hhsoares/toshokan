@@ -1,6 +1,6 @@
 # toshokan 図書館 #
 
-Biblioteca virtual desenvolvida como projeto acadêmico. O Toshokan oferece um catálogo de ebooks e leitura de EPUBs pelo navegador.
+Biblioteca virtual desenvolvida como projeto acadêmico. O Toshokan oferece um catálogo de ebooks e leitura de EPUBs e PDFs pelo navegador.
 
 ## Stack:
 
@@ -17,21 +17,21 @@ Biblioteca virtual desenvolvida como projeto acadêmico. O Toshokan oferece um c
 - Backend estruturado com Flask
 - Banco de dados NoSQL com MongoDB
 - Controle de acesso para bibliotecários e usuários
-- Catálogo gerado a partir dos arquivos EPUB do acervo
+- Catálogo gerado a partir dos arquivos EPUB e PDF do acervo
 
 ## Funcionalidades:
 
 - Autenticação com login e register
 - Diferenciação entre usuários comuns e bibliotecários
-- Catálogo com capas e dados de título, autor e ISBN dos EPUBs
-- Leitor integrado com navegação por páginas e sumário, quando disponível
+- Catálogo com capas, título e autor, além do ISBN quando disponível no EPUB
+- Leitor integrado com navegação por páginas, sumário para EPUB e zoom para PDF
 - Administração de usuários e aprovação de cadastros
 - Pesquisa e filtro de livros por nome, autor ou ISBN
 - Modais com blur de fundo para interações
 
 ## Adicionar ebooks
 
-Coloque os arquivos `.epub` diretamente na pasta `books/`, ao lado de `run.py`. Recarregue o catálogo após adicionar ou remover um arquivo. O aplicativo usa os metadados e a capa do próprio EPUB e exibe o título ou o nome do arquivo quando faltam metadados.
+Coloque os arquivos `.epub` e `.pdf` diretamente na pasta `books/`, ao lado de `run.py`. Recarregue o catálogo após adicionar ou remover um arquivo. O aplicativo usa os metadados disponíveis e recorre ao nome do arquivo quando falta o título. A capa do PDF é gerada a partir da primeira página.
 
 Entre no Toshokan, clique na capa de um livro e selecione **read**. O MongoDB continua armazenando as contas. Os arquivos do acervo ficam no sistema de arquivos e são ignorados pelo Git.
 
