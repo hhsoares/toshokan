@@ -14,8 +14,9 @@ from authlib.integrations.flask_client import OAuth
 from flask_pymongo import PyMongo
 from flask_cors import CORS
 from dotenv import load_dotenv
+from pymongo.errors import PyMongoError
 from app.auth import admin_required
-from app.metadata import catalog_with_metadata
+from app.metadata import catalog_with_metadata, editorial_indicators
 
 # Load env variables
 load_dotenv()
@@ -72,7 +73,12 @@ def dashboard():
 @app.route("/librarian-dashboard")
 @admin_required
 def librarian_dashboard():
-    return render_template("lib_dashboard.html", user=session["user"])
+    try:
+        indicators = editorial_indicators()
+    except PyMongoError:
+        app.logger.warning("Catalog indicators are unavailable")
+        return render_template("lib_dashboard.html", indicators=None), 503
+    return render_template("lib_dashboard.html", indicators=indicators)
 
 @app.route("/health")
 def health():

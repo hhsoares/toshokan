@@ -13,5 +13,40 @@
 
 <body>
   {{ site_header(true) }}
+  <main class="editorial-overview">
+    <h1>Catalog overview</h1>
+    {% if indicators is not none %}
+      <dl class="editorial-indicators">
+        <div class="editorial-indicator">
+          <dt>Available PDFs</dt>
+          <dd>{{ indicators.available }}</dd>
+        </div>
+        <div class="editorial-indicator">
+          <dt>Reviewed titles</dt>
+          <dd>{{ indicators.reviewed }}</dd>
+        </div>
+        <div class="editorial-indicator">
+          <dt>Pending review</dt>
+          <dd>{{ indicators.pending }}</dd>
+        </div>
+        <div class="editorial-indicator">
+          <dt>Complete metadata</dt>
+          {% if indicators.complete_percent is not none %}
+            <dd>{{ '%g' | format(indicators.complete_percent) }}%</dd>
+            <dd class="editorial-detail">{{ indicators.complete }} of {{ indicators.available }} titles</dd>
+          {% else %}
+            <dd>—</dd>
+            <dd class="editorial-detail">No PDFs in the catalog</dd>
+          {% endif %}
+        </div>
+      </dl>
+      <p class="editorial-note">
+        Saving a title’s metadata marks it as reviewed.
+        Complete metadata includes a title, an author, and a description.
+      </p>
+    {% else %}
+      <p class="editorial-note" role="alert">Catalog indicators are temporarily unavailable. Reload the page to try again.</p>
+    {% endif %}
+  </main>
 </body>
 </html>

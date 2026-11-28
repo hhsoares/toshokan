@@ -45,23 +45,46 @@ def saved_metadata(book_id, *, cover_only=False):
         return {}
 
 
+def metadata_for_books(books):
+    if not books:
+        return {}
+    with timeout(3):
+        return {
+            doc["_id"]: doc
+            for doc in metadata_collection().find(
+                {"_id": {"$in": [book.id for book in books]}}, {"cover_data": 0}
+            )
+        }
+
+
 def catalog_with_metadata():
     books = list_books()
-    if not books:
-        return books
     try:
-        with timeout(3):
-            records = {
-                doc["_id"]: doc
-                for doc in metadata_collection().find(
-                    {"_id": {"$in": [book.id for book in books]}}, {"cover_data": 0}
-                )
-            }
+        records = metadata_for_books(books)
     except PyMongoError:
         current_app.logger.warning("Catalog metadata is unavailable; using file metadata")
         return books
     updated = (merge_metadata(book, records.get(book.id, {})) for book in books)
     return sorted(updated, key=lambda book: book.title.casefold())
+
+
+def editorial_indicators():
+    books = list_books()
+    records = metadata_for_books(books)
+    reviewed = sum(bool(record.get("updated_at")) for record in records.values())
+    complete = 0
+    for original in books:
+        book = merge_metadata(original, records.get(original.id, {}))
+        if all(value and value.strip() for value in (book.title, book.author, book.description)):
+            complete += 1
+    total = len(books)
+    return {
+        "available": total,
+        "reviewed": reviewed,
+        "pending": total - reviewed,
+        "complete": complete,
+        "complete_percent": round(100 * complete / total, 1) if total else None,
+    }
 
 
 def prepare_cover(data):
