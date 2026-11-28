@@ -26,14 +26,10 @@
     {% if books %}
       <ul class="book-grid">
         {% for book in books %}
-          {% set cover_url = url_for('books.cover', book_id=book.id) if book.has_cover else '' %}
+          {% set cover_url = url_for('books.cover', book_id=book.id) %}
           <li>
             <button class="book" type="button" data-dialog="details-{{ book.id }}" aria-haspopup="dialog">
-              {% if cover_url %}
-                <img class="book-cover" src="{{ cover_url }}" loading="lazy" alt="">
-              {% else %}
-                <span class="book-cover cover-placeholder" aria-hidden="true">{{ book.title }}</span>
-              {% endif %}
+              <img class="book-cover" src="{{ cover_url }}" loading="lazy" alt="">
               <span class="title">{{ book.title }}</span>
               {% if book.author %}<span class="author">{{ book.author }}</span>{% endif %}
             </button>
@@ -43,15 +39,11 @@
                 <button class="close-btn" type="submit" aria-label="Close book details">×</button>
               </form>
               <div class="modal-body">
-                {% if cover_url %}
-                  <img class="book-cover modal-cover" src="{{ cover_url }}" loading="lazy" alt="">
-                {% else %}
-                  <span class="book-cover modal-cover cover-placeholder" aria-hidden="true">{{ book.title }}</span>
-                {% endif %}
+                <img class="book-cover modal-cover" src="{{ cover_url }}" loading="lazy" alt="">
                 <div class="modal-info">
                   <h2 id="title-{{ book.id }}">{{ book.title }}</h2>
                   {% if book.author %}<p>{{ book.author }}</p>{% endif %}
-                  <p>{{ book.format | upper }}</p>
+                  <p>PDF</p>
                   {% if book.isbn %}<p class="book-isbn"><strong>ISBN</strong> {{ book.isbn }}</p>{% endif %}
                   {% if book.publisher or book.published or book.language %}
                     <p>{{ [book.publisher, book.published, book.language] | select | join(' · ') }}</p>

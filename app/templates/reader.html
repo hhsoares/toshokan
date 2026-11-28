@@ -5,47 +5,33 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ book.title }} · Toshokan</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/reader.css') }}">
-  {% if book.format == 'pdf' %}
-    <script type="module" src="{{ url_for('static', filename='js/pdf-reader.mjs') }}"></script>
-  {% else %}
-    <script defer src="{{ url_for('static', filename='vendor/jszip-3.10.1.min.js') }}"></script>
-    <script defer src="{{ url_for('static', filename='vendor/epubjs-0.3.93.min.js') }}"></script>
-    <script defer src="{{ url_for('static', filename='js/reader.js') }}"></script>
-  {% endif %}
+  <script type="module" src="{{ url_for('static', filename='js/pdf-reader.mjs') }}"></script>
 </head>
 <body class="reader" data-book-url="{{ url_for('books.ebook_file', book_id=book.id) }}">
   <header class="reader-header">
     <a href="{{ url_for('dashboard') }}">← Library</a>
     <h1>{{ book.title }}</h1>
-    {% if book.format == 'pdf' %}
-      <select id="pdf-zoom" aria-label="Zoom" disabled>
-        <option value="1">Fit screen</option>
-        <option value="1.25">125%</option>
-        <option value="1.5">150%</option>
-        <option value="2">200%</option>
-      </select>
-    {% else %}
-      <select id="contents" aria-label="Table of contents" disabled hidden>
-        <option value="">Table of contents</option>
-      </select>
-    {% endif %}
+    <select id="pdf-zoom" aria-label="Zoom" disabled>
+      <option value="1">Fit screen</option>
+      <option value="1.25">125%</option>
+      <option value="1.5">150%</option>
+      <option value="2">200%</option>
+    </select>
   </header>
 
   <main class="reader-main">
-    <div id="reader-page" aria-label="Book pages"{% if book.format == 'pdf' %} class="pdf-pages" tabindex="0"{% endif %}></div>
+    <div id="reader-page" aria-label="Book pages" tabindex="0"></div>
     <p id="reader-status" role="status" aria-live="polite">Opening book…</p>
     <noscript><p>The reader needs JavaScript.</p></noscript>
   </main>
 
   <nav class="page-controls" aria-label="Page controls">
     <button id="previous-page" type="button" disabled>← Previous</button>
-    {% if book.format == 'pdf' %}
-      <label class="pdf-page-number">
-        <span class="visually-hidden">Page number</span>
-        <input id="page-number" type="number" min="1" value="1" disabled>
-        <span id="page-total" aria-live="polite"></span>
-      </label>
-    {% endif %}
+    <label class="pdf-page-number">
+      <span class="visually-hidden">Page number</span>
+      <input id="page-number" type="number" min="1" value="1" disabled>
+      <span id="page-total" aria-live="polite"></span>
+    </label>
     <button id="next-page" type="button" disabled>Next →</button>
   </nav>
 </body>

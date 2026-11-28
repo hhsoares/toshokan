@@ -1,6 +1,6 @@
 # toshokan 図書館 #
 
-Biblioteca virtual desenvolvida como projeto acadêmico. O Toshokan oferece um catálogo de ebooks e leitura de EPUBs e PDFs pelo navegador.
+Biblioteca virtual desenvolvida como projeto acadêmico. O Toshokan oferece um catálogo de livros em PDF para leitura no navegador.
 
 ## Stack:
 
@@ -17,21 +17,21 @@ Biblioteca virtual desenvolvida como projeto acadêmico. O Toshokan oferece um c
 - Backend estruturado com Flask
 - Banco de dados NoSQL com MongoDB
 - Controle de acesso para bibliotecários e usuários
-- Catálogo gerado a partir dos arquivos EPUB e PDF do acervo
+- Catálogo gerado a partir dos arquivos PDF do acervo
 
 ## Funcionalidades:
 
 - Autenticação com login e register
 - Diferenciação entre usuários comuns e bibliotecários
-- Catálogo com capas, título e autor, além do ISBN quando disponível no EPUB
-- Leitor integrado com navegação por páginas, sumário para EPUB e zoom para PDF
+- Catálogo com capas, título e autor, além do ISBN quando cadastrado
+- Leitor de PDF com navegação por páginas, ajuste à tela e zoom
 - Administração de usuários e aprovação de cadastros
 - Pesquisa e filtro de livros por nome, autor ou ISBN
 - Modais com blur de fundo para interações
 
 ## Adicionar ebooks
 
-Coloque os arquivos `.epub` e `.pdf` diretamente na pasta `books/`, ao lado de `run.py`. Recarregue o catálogo após adicionar ou remover um arquivo. O aplicativo usa os metadados disponíveis e recorre ao nome do arquivo quando falta o título. A capa do PDF é gerada a partir da primeira página.
+Coloque os arquivos `.pdf` diretamente na pasta `books/`, ao lado de `run.py`. Recarregue o catálogo após adicionar ou remover um arquivo. O aplicativo usa os metadados disponíveis e recorre ao nome do arquivo quando falta o título. A capa do PDF é gerada a partir da primeira página.
 
 Entre no Toshokan, clique na capa de um livro e selecione **read**. O MongoDB continua armazenando as contas. Os arquivos do acervo ficam no sistema de arquivos e são ignorados pelo Git.
 
@@ -39,7 +39,7 @@ Entre no Toshokan, clique na capa de um livro e selecione **read**. O MongoDB co
 
 Entre como administrador e abra **book metadata**. Selecione um livro e busque no Open Library por ISBN ou por título e autor. Em **Review match**, confira a edição, ajuste os campos e escolha se deseja usar a capa encontrada. Para livros ausentes no Open Library, é possível editar os campos e enviar uma imagem de capa.
 
-As alterações ficam na coleção `catalog_metadata` do MongoDB. O arquivo PDF ou EPUB permanece na pasta `books/` com o mesmo conteúdo. Use `OPEN_LIBRARY_CONTACT` no `.env` para identificar o projeto para o serviço em instalações que fazem consultas frequentes.
+As alterações ficam na coleção `catalog_metadata` do MongoDB. O PDF original permanece na pasta `books/`. Use `OPEN_LIBRARY_CONTACT` no `.env` para identificar o projeto para o serviço em instalações que fazem consultas frequentes.
 
 ## Instalação e execução:
 

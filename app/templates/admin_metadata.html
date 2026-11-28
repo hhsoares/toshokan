@@ -26,13 +26,9 @@
         {% for item in books %}
           <li>
             <a class="metadata-book" href="{{ url_for('metadata.edit', book_id=item.id) }}">
-              {% if item.has_cover %}
-                <img src="{{ url_for('books.cover', book_id=item.id) }}" alt="" loading="lazy">
-              {% else %}
-                <span class="metadata-cover-empty" aria-hidden="true"></span>
-              {% endif %}
+              <img src="{{ url_for('books.cover', book_id=item.id) }}" alt="" loading="lazy">
               <span><strong>{{ item.title }}</strong>
-                <small>{{ item.author }}{% if item.author %} · {% endif %}{{ item.format | upper }}</small>
+                <small>{{ item.author }}{% if item.author %} · {% endif %}PDF</small>
               </span>
             </a>
           </li>
@@ -90,12 +86,10 @@
           <h2 id="editor-heading">Edit metadata</h2>
           {% if reviewed %}<p>Review the suggested fields before saving.</p>{% endif %}
           <div class="metadata-covers">
-            {% if book.has_cover %}
-              <figure>
-                <img src="{{ url_for('books.cover', book_id=book.id) }}" alt="">
-                <figcaption>Current cover</figcaption>
-              </figure>
-            {% endif %}
+            <figure>
+              <img src="{{ url_for('books.cover', book_id=book.id) }}" alt="">
+              <figcaption>Current cover</figcaption>
+            </figure>
             {% if online_cover %}
               <figure>
                 <img src="{{ online_cover }}" alt="" referrerpolicy="no-referrer">
