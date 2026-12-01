@@ -78,11 +78,11 @@ python -m pip install -r requirements.txt
 
 ### Criar um arquivo .env com suas configurações:
 ```
-MONGO_URI="mongodb+srv://<seu_username>:<sua_senha>@<seu_cluster>/LibraryDb?retryWrites=true&w=majority&appName=LibraryDb"
+MONGO_URI="mongodb+srv://<seu_username>:<sua_senha>@<seu_cluster>/libraryDb?retryWrites=true&w=majority"
 FLASK_SECRET_KEY=<chave_aleatoria_com_pelo_menos_32_caracteres>
 ```
 Para gerar a chave de sessão, execute `python -c "import secrets; print(secrets.token_hex(32))"`.
-Para pegar a URI corretamente, no Mongo Atlas, pegue a conexão para Python (irá conter seu usuário, sua senha e o seu cluster) e altere a parte final (após o .net) para /LibraryDb?retryWrites=true&w=majority&appName=LibraryDb
+No Atlas, copie a URI de conexão para Python e substitua os valores de exemplo. O caminho `/libraryDb` seleciona a base usada por `python run.py`.
 
 ### Iniciar o servidor:
 ```sh
@@ -92,9 +92,20 @@ python run.py
 
 Em um navegador de internet, acessar o endereço http://127.0.0.1:5000
 
-O programa automaticamente criará um usuário:
-- e-mail: admin@admin.com
-- senha: 123
+## Demonstração com dados fictícios
+
+Com o ambiente virtual ativo e o `.env` configurado, execute os comandos a seguir na raiz do projeto.
+
+```sh
+python -m database.demo setup
+python -m database.demo queries
+python -m database.demo check
+python -m database.demo serve
+```
+
+O `setup` pede uma senha fictícia para as contas de exemplo. Use `admin@toshokan.example` como administrador ou `leitor@toshokan.example` como leitor em [127.0.0.1:5001](http://127.0.0.1:5001). Essa execução usa a base `toshokan_demo` e os três PDFs de `database/sample_books/`.
+
+Veja o [modelo, as consultas e o procedimento de exportação](database/README.md) e os [resultados da validação](database/evidencias.md).
 
 ## Dupla:
 
