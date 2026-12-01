@@ -2,11 +2,9 @@
   --paper: #ffe5ba;
   --sand: #d5bc90;
   --ink: #231f12;
-  --gutter: 11.46vw;
+  --gutter: clamp(1rem, calc(18vw - 8rem), 11.46vw);
   --bar-height: clamp(3.5rem, 4.167vw, 6rem);
 
-  position: relative;
-  isolation: isolate;
   display: grid;
   grid-template-rows: auto 1fr auto;
   min-height: 100vh;
@@ -39,11 +37,9 @@
   background: var(--sand);
 }
 
-.start-header a,
-.start-copy,
-.start-footer {
-  position: relative;
-  z-index: 1;
+.start-header {
+  flex-wrap: wrap;
+  column-gap: clamp(0.65rem, 2vw, 1.5rem);
 }
 
 .start-logo,
@@ -65,6 +61,7 @@
 
 .start-login {
   text-underline-offset: 0.17em;
+  white-space: nowrap;
 }
 
 .start-authors {
@@ -72,13 +69,17 @@
 }
 
 .start-hero {
+  --art-inset: max(30%, calc(var(--gutter) + 20%));
+
+  position: relative;
   display: grid;
   align-items: center;
-  padding: 3.5rem var(--gutter);
+  padding-inline: var(--gutter);
 }
 
 .start-copy {
-  width: min(27vw, 39rem);
+  width: min(30vw, 39rem);
+  padding-block: clamp(1.5rem, 4vw, 3.5rem);
   font-size: clamp(1rem, 1.667vw, 2.375rem);
   line-height: 1.28;
 }
@@ -119,33 +120,46 @@
   outline-offset: 4px;
 }
 
+/* The artwork is cropped at the crown, so keep it flush with the header. */
 .start-art {
   position: absolute;
   inset-block-start: 0;
-  inset-inline-start: 33.5%;
-  width: 65%;
+  inset-inline-start: var(--art-inset);
+  display: block;
+  width: calc(100% - var(--art-inset));
   height: 100%;
   object-fit: cover;
-  object-position: center top;
+  object-position: left top;
   pointer-events: none;
 }
 
-/* The artwork crosses the header band on wide screens. Stack the copy and
-   illustration when the screen is too narrow or tall for that composition. */
-@media (max-width: 800px), (max-aspect-ratio: 5/4) {
+@media (min-width: 64rem) and (min-aspect-ratio: 8/5) {
+  .start-art {
+    inset-inline: 32% 0;
+    width: min(65%, 140vh);
+    width: min(65%, 140svh);
+    margin-inline: auto;
+    object-position: center top;
+  }
+}
+
+@media (max-width: 40rem) {
   .start-page {
     --gutter: clamp(1rem, 6vw, 3.5rem);
   }
+}
 
+@media (max-width: 40rem), (max-aspect-ratio: 1/1) {
   .start-hero {
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto 1fr;
-    align-content: start;
-    padding-block: clamp(2rem, 7vw, 4rem) 0;
-    gap: clamp(1.75rem, 5vw, 3rem);
+    padding: 0;
   }
 
   .start-copy {
-    width: auto;
+    justify-self: center;
+    width: min(100%, 39rem);
+    padding: clamp(1.5rem, 5vw, 3rem) var(--gutter);
     font-size: clamp(1.0625rem, 3vw, 1.5rem);
   }
 
@@ -164,11 +178,14 @@
 
   .start-art {
     position: static;
-    display: block;
-    justify-self: center;
-    align-self: end;
-    width: min(100%, 34rem);
+    grid-row: 1;
+    width: 100%;
     height: auto;
+    max-height: min(40vh, 25rem);
+    max-height: min(40svh, 25rem);
+    border-bottom: 1px solid var(--sand);
+    object-fit: contain;
+    object-position: center top;
   }
 
   .start-footer {
