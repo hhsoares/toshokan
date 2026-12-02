@@ -1,0 +1,31 @@
+{% from '_site_header.html' import site_header -%}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Add book · Toshokan</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/userDashboard.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/adminMetadata.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/siteHeader.css') }}">
+</head>
+<body class="metadata-page">
+  {{ site_header(true) }}
+  <main class="metadata-main">
+    <a class="metadata-back" href="{{ url_for('metadata.index') }}">← All books</a>
+    <h1>Add book</h1>
+    <div class="metadata-panel metadata-upload-panel">
+      {% if error %}<p class="metadata-notice error" role="alert">{{ error }}</p>{% endif %}
+      <form class="metadata-form" method="post" enctype="multipart/form-data"
+            action="{{ url_for('metadata.add') }}">
+        <input type="hidden" name="csrf" value="{{ session.metadata_csrf }}">
+        <label>PDF file
+          <input type="file" name="pdf" accept=".pdf,application/pdf" aria-describedby="pdf-hint" required>
+        </label>
+        <small id="pdf-hint">PDF up to 100 MB. The book will be available in the library after upload.</small>
+        <button class="metadata-button" type="submit">Add to library</button>
+      </form>
+    </div>
+  </main>
+</body>
+</html>

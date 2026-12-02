@@ -31,7 +31,9 @@ Biblioteca virtual desenvolvida como projeto acadêmico. O Toshokan oferece um c
 
 ## Adicionar ebooks
 
-Coloque os arquivos `.pdf` diretamente na pasta `books/`, ao lado de `run.py`. Recarregue o catálogo após adicionar ou remover um arquivo. O aplicativo usa os metadados disponíveis e recorre ao nome do arquivo quando falta o título. A capa do PDF é gerada a partir da primeira página.
+Entre como bibliotecário, abra **library** ou **book metadata** e clique em **Add book**. Escolha um PDF de até 100 MB e clique em **Add to library**. O livro aparece no catálogo após o envio e a página abre o editor de metadados. Renomeie o PDF antes de enviar se já houver um livro com o mesmo nome de arquivo.
+
+Na execução padrão, o acervo fica na pasta `books/`, ao lado de `run.py`. Também é possível copiar PDFs diretamente para essa pasta. O aplicativo usa os metadados disponíveis e recorre ao nome do arquivo quando falta o título. A capa do PDF é gerada a partir da primeira página.
 
 Entre no Toshokan, clique na capa de um livro e selecione **read**. O MongoDB continua armazenando as contas. Os arquivos do acervo ficam no sistema de arquivos e são ignorados pelo Git.
 
@@ -39,7 +41,11 @@ Entre no Toshokan, clique na capa de um livro e selecione **read**. O MongoDB co
 
 Entre como administrador e abra **book metadata**. Selecione um livro e busque no Open Library por ISBN ou por título e autor. Em **Review match**, confira a edição, ajuste os campos e escolha se deseja usar a capa encontrada. Para livros ausentes no Open Library, é possível editar os campos e enviar uma imagem de capa.
 
-As alterações ficam na coleção `catalog_metadata` do MongoDB. O PDF original permanece na pasta `books/`. Use `OPEN_LIBRARY_CONTACT` no `.env` para identificar o projeto para o serviço em instalações que fazem consultas frequentes.
+As alterações ficam na coleção `catalog_metadata` do MongoDB. O PDF original permanece na pasta do acervo. Use `OPEN_LIBRARY_CONTACT` no `.env` para identificar o projeto para o serviço em instalações que fazem consultas frequentes.
+
+## Remover ebooks
+
+Abra o livro em **Book metadata** e confirme em **Remove book**. Ele sai do catálogo e deixa de abrir no leitor. O PDF fica na subpasta oculta `.removed/` do acervo e os metadados ficam no MongoDB. Para recuperar a obra, mova o PDF arquivado de volta ao acervo com seu nome original.
 
 ## Instalação e execução:
 
@@ -103,7 +109,7 @@ python -m database.demo check
 python -m database.demo serve
 ```
 
-O `setup` pede uma senha fictícia para as contas de exemplo. Use `admin@toshokan.example` como administrador ou `leitor@toshokan.example` como leitor em [127.0.0.1:5001](http://127.0.0.1:5001). Essa execução usa a base `toshokan_demo` e os três PDFs de `database/sample_books/`.
+O `setup` pede uma senha fictícia para as contas de exemplo. Use `admin@toshokan.example` como administrador ou `leitor@toshokan.example` como leitor em [127.0.0.1:5001](http://127.0.0.1:5001). Essa execução usa a base `toshokan_demo`. Os comandos copiam os três PDFs iniciais de `database/sample_books/` para o acervo local em `database/demo_books/`. PDFs enviados pelo site da demonstração ficam nesse acervo local.
 
 Veja o [modelo, as consultas e o procedimento de exportação](database/README.md) e os [resultados da validação](database/evidencias.md).
 

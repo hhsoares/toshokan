@@ -5,6 +5,8 @@ import os
 from datetime import datetime, timezone
 from pathlib import Path
 from secrets import token_hex
+from shutil import copyfile
+from tempfile import TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZipFile
 
 from bson import ObjectId, json_util
@@ -17,6 +19,7 @@ DEMO_DB = "toshokan_demo"
 DEMO_PORT = 5001
 SCRIPT_DIR = Path(__file__).resolve().parent
 SAMPLE_BOOKS = SCRIPT_DIR / "sample_books"
+DEMO_BOOKS = SCRIPT_DIR / "demo_books"
 ADMIN = "admin@toshokan.example"
 READER = "leitor@toshokan.example"
 APPLICANT = "pendente@toshokan.example"
@@ -24,6 +27,24 @@ BOOK_REVIEWS = {
     "arte-em-papel.pdf": "Um guia fictício para criar composições com recortes de papel.",
     "ceu-de-inverno.pdf": "",
 }
+
+
+def prepare_demo_books():
+    from app.catalog import archived_pdf_path
+
+    DEMO_BOOKS.mkdir(parents=True, exist_ok=True)
+    for sample in SAMPLE_BOOKS.glob("*.pdf"):
+        destination = DEMO_BOOKS / sample.name
+        if destination.exists() or archived_pdf_path(destination).exists():
+            continue
+        with TemporaryDirectory(dir=DEMO_BOOKS, prefix=".sample-") as temp:
+            staged = Path(temp) / sample.name
+            copyfile(sample, staged)
+            try:
+                os.link(staged, destination)
+            except FileExistsError:
+                # Another demo command can prepare the same sample at startup.
+                pass
 
 
 def account(email, name, password, *, librarian=False):
@@ -38,8 +59,6 @@ def account(email, name, password, *, librarian=False):
 
 def seed(db, books, password):
     by_name = {book.path.name: book for book in books}
-    if not {*BOOK_REVIEWS, "mapas-de-bairro.pdf"}.issubset(by_name):
-        raise ValueError("Os três PDFs de demonstração devem estar em database/sample_books/.")
 
     for user in (account(ADMIN, "Admin", password, librarian=True), account(READER, "Leitor", password)):
         db.users.update_one({"email": user["email"]}, {"$setOnInsert": user}, upsert=True)
@@ -50,7 +69,9 @@ def seed(db, books, password):
 
     now = datetime.now(timezone.utc)
     for filename, description in BOOK_REVIEWS.items():
-        book = by_name[filename]
+        book = by_name.get(filename)
+        if book is None:
+            continue
         review = {
             "title": book.title,
             "author": book.author,
@@ -88,6 +109,8 @@ def check_integrity(db):
 
 
 def export_demo(db, collection_names, books, output):
+    from app.catalog import REMOVED_BOOKS_DIR, books_directory
+
     records = {
         name: json_util.dumps(list(db[name].find()), json_options=json_util.CANONICAL_JSON_OPTIONS)
         for name in collection_names
@@ -97,6 +120,11 @@ def export_demo(db, collection_names, books, output):
             archive.writestr(f"collections/{name}.json", data)
         for book in books:
             archive.write(book.path, f"books/{book.path.name}")
+        removed_directory = books_directory() / REMOVED_BOOKS_DIR
+        if removed_directory.is_dir():
+            for pdf in removed_directory.iterdir():
+                if pdf.suffix.lower() == ".pdf" and not pdf.is_symlink() and pdf.is_file():
+                    archive.write(pdf, f"books/{REMOVED_BOOKS_DIR}/{pdf.name}")
     print(f"Exportação criada em {output}")
 
 
@@ -123,9 +151,10 @@ def main():
 
     db = app.mongo.cx[DEMO_DB]
     app.mongo.db = db
-    app.config["BOOKS_DIR"] = SAMPLE_BOOKS
+    app.config["BOOKS_DIR"] = DEMO_BOOKS
 
     try:
+        prepare_demo_books()
         if args.command == "setup" and not args.schema_only:
             password = os.getenv("TOSHOKAN_DEMO_PASSWORD") or getpass.getpass("Escolha uma senha fictícia: ")
             if not password.strip():

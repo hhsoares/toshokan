@@ -18,7 +18,11 @@
   {% endcall %}
   <main class="metadata-main">
     {% if book is not defined %}
-      <h1>Book metadata</h1>
+      <div class="catalog-heading">
+        <h1>Book metadata</h1>
+        <a class="read-btn" href="{{ url_for('metadata.add') }}">Add book</a>
+      </div>
+      {% if show_removed %}<p class="metadata-notice" role="status">Book removed from the library.</p>{% endif %}
       {% if catalog_query %}
         <a class="clear-search" href="{{ url_for('metadata.index') }}">view all books</a>
       {% endif %}
@@ -38,7 +42,13 @@
       </ul>
     {% else %}
       <a class="metadata-back" href="{{ url_for('metadata.index') }}">← All books</a>
-      <h1>{{ book.title }}</h1>
+      <div class="catalog-heading">
+        <h1>{{ book.title }}</h1>
+        <a class="metadata-button metadata-button-danger" href="{{ url_for('metadata.remove', book_id=book.id) }}">Remove book</a>
+      </div>
+      {% if show_added %}
+        <p class="metadata-notice" role="status">Book added to the library. <a href="{{ url_for('dashboard') }}">View library</a></p>
+      {% endif %}
       {% if show_saved %}<p class="metadata-notice" role="status">Metadata saved to the library.</p>{% endif %}
       {% if error %}<p class="metadata-notice error" role="alert">{{ error }}</p>{% endif %}
 

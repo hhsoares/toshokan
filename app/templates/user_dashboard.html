@@ -16,11 +16,18 @@
   {% endcall %}
 
   <main>
+    <div class="catalog-heading">
+      {% if query %}
+        <h1>results for “{{ query }}”</h1>
+      {% else %}
+        <h1>all books</h1>
+      {% endif %}
+      {% if user.is_librarian %}
+        <a class="read-btn" href="{{ url_for('metadata.add') }}">Add book</a>
+      {% endif %}
+    </div>
     {% if query %}
-      <h1>results for “{{ query }}”</h1>
       <a class="clear-search" href="{{ url_for('dashboard') }}">view all books</a>
-    {% else %}
-      <h1>all books</h1>
     {% endif %}
 
     {% if books %}

@@ -1,11 +1,13 @@
 from datetime import datetime, timezone
 from secrets import compare_digest, token_urlsafe
 
-from flask import Blueprint, abort, redirect, render_template, request, session, url_for
+from flask import Blueprint, abort, current_app, redirect, render_template, request, session, url_for
 from pymongo import timeout
 from pymongo.errors import PyMongoError
+from werkzeug.exceptions import RequestEntityTooLarge
 
 from app.auth import admin_required
+from app.catalog import MAX_PDF_BYTES, add_pdf, archive_pdf
 from app.metadata import (
     FIELD_LIMITS,
     MAX_IMAGE_BYTES,
@@ -40,12 +42,71 @@ FIELD_LABELS = {
 }
 
 
+def protect_metadata_form():
+    if "metadata_csrf" not in session:
+        session["metadata_csrf"] = token_urlsafe(32)
+    if request.method == "POST":
+        token = request.form.get("csrf", "")
+        if not compare_digest(token.encode(), session["metadata_csrf"].encode()):
+            abort(403)
+
+
 @metadata_bp.get("")
 @admin_required
 def index():
     query = request.args.get("q", "").strip()
     books = [book for book in catalog_with_metadata() if book.matches(query)]
-    return render_template("admin_metadata.html", books=books, catalog_query=query)
+    return render_template(
+        "admin_metadata.html", books=books, catalog_query=query,
+        show_removed=request.args.get("removed") == "1",
+    )
+
+
+@metadata_bp.route("/add", methods=["GET", "POST"])
+@admin_required
+def add():
+    error, status = "", 200
+    if request.method == "POST":
+        request.max_content_length = MAX_PDF_BYTES + 65536
+    try:
+        protect_metadata_form()
+        if request.method == "POST":
+            book_id = add_pdf(request.files.get("pdf"))
+            return redirect(url_for("metadata.edit", book_id=book_id, added="1"), code=303)
+    except FileExistsError:
+        error, status = "A book with this filename already exists. Rename the PDF and try again.", 409
+    except RequestEntityTooLarge:
+        error, status = "The PDF must be 100 MB or smaller.", 413
+    except ValueError as exc:
+        error, status = str(exc), 400
+    except OSError as exc:
+        current_app.logger.warning("Unable to save uploaded PDF: %s", type(exc).__name__)
+        error, status = "The PDF could not be saved. Try again shortly.", 500
+    return render_template("admin_add_book.html", error=error), status
+
+
+@metadata_bp.route("/<book_id>/remove", methods=["GET", "POST"])
+@admin_required
+def remove(book_id):
+    if request.method == "POST":
+        request.max_content_length = 65536
+    protect_metadata_form()
+    original = get_book(book_id)
+    book = merge_metadata(original, saved_metadata(book_id))
+    error, status = "", 200
+    if request.method == "POST":
+        try:
+            archive_pdf(book.path)
+        except FileNotFoundError:
+            abort(404)
+        except FileExistsError:
+            error, status = "An archived copy with this filename already exists.", 409
+        except OSError as exc:
+            current_app.logger.warning("Unable to remove PDF: %s", type(exc).__name__)
+            error, status = "The book could not be removed. Try again shortly.", 500
+        else:
+            return redirect(url_for("metadata.index", removed="1"), code=303)
+    return render_template("admin_remove_book.html", book=book, error=error), status
 
 
 @metadata_bp.route("/<book_id>/metadata", methods=["GET", "POST"])
@@ -62,15 +123,11 @@ def edit(book_id):
     image_id = None
     error = ""
     status = 200
-    if "metadata_csrf" not in session:
-        session["metadata_csrf"] = token_urlsafe(32)
-
     if request.method == "POST":
         request.max_content_length = MAX_IMAGE_BYTES + 65536
-        token = request.form.get("csrf", "")
-        if not compare_digest(token.encode(), session["metadata_csrf"].encode()):
-            abort(403)
+    protect_metadata_form()
 
+    if request.method == "POST":
         draft = {field: request.form.get(field, "").strip() for field in FIELD_LIMITS}
         source = source_path(request.form.get("source_path"))
         image_id = request.form.get("cover_id", type=int)
@@ -156,5 +213,6 @@ def edit(book_id):
         fields=FIELD_LABELS,
         limits=FIELD_LIMITS,
         error=error,
+        show_added=request.method == "GET" and request.args.get("added") == "1",
         show_saved=request.method == "GET" and request.args.get("saved") == "1",
     ), status

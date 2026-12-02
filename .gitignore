@@ -17,3 +17,4 @@ venv/
 # Local ebook collection
 /books/*
 !/books/.gitkeep
+/database/demo_books/

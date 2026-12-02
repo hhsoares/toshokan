@@ -1,6 +1,8 @@
 {% set active_endpoint = {
   'search_page': 'dashboard',
+  'metadata.add': 'metadata.index',
   'metadata.edit': 'metadata.index',
+  'metadata.remove': 'metadata.index',
 }.get(request.endpoint, request.endpoint) %}
 <nav class="secondary-nav" aria-label="Library administration">
   {% for endpoint, label in (

@@ -1,0 +1,27 @@
+{% from '_site_header.html' import site_header -%}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Remove book · Toshokan</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/userDashboard.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/adminMetadata.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/siteHeader.css') }}">
+</head>
+<body class="metadata-page">
+  {{ site_header(true) }}
+  <main class="metadata-main">
+    <h1>Remove book</h1>
+    <div class="metadata-panel metadata-upload-panel">
+      {% if error %}<p class="metadata-notice error" role="alert">{{ error }}</p>{% endif %}
+      <p><strong>{{ book.title }}</strong> will be removed from the catalog and readers will lose access to it. A copy of the PDF and its metadata will be kept for recovery.</p>
+      <form class="metadata-remove-actions" method="post" action="{{ url_for('metadata.remove', book_id=book.id) }}">
+        <input type="hidden" name="csrf" value="{{ session.metadata_csrf }}">
+        <a href="{{ url_for('metadata.edit', book_id=book.id) }}">Cancel</a>
+        <button class="metadata-button metadata-button-danger" type="submit">Remove book</button>
+      </form>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,6 +1,7 @@
 .metadata-page { background: #faf7f1; }
 .metadata-main { max-width: 88rem; margin-inline: auto; }
 .metadata-main h1 { margin-block: 0 1.25rem; overflow-wrap: anywhere; }
+.metadata-main .catalog-heading h1 { margin: 0; }
 .metadata-back { display: inline-block; margin-bottom: 0.75rem; }
 
 .metadata-layout {
@@ -19,6 +20,8 @@
 
 .metadata-panel h2 { margin: 0 0 1rem; font-size: 1.25rem; }
 .metadata-panel h3 { margin: 1.5rem 0 0.7rem; font-size: 1.05rem; }
+.metadata-upload-panel { max-width: 40rem; }
+.metadata-upload-panel .metadata-notice { margin: 0 0 1rem; }
 
 .metadata-form,
 .metadata-list {
@@ -61,6 +64,19 @@
 }
 
 .metadata-button:hover { background: #f3d7a5; }
+.metadata-button-danger {
+  display: inline-block;
+  border-color: #a93732;
+  background: #a93732;
+  color: white;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.metadata-button-danger:hover { background: #862824; }
+.metadata-remove-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+
 .metadata-list { margin: 0; padding: 0; list-style: none; }
 
 .metadata-book, .metadata-match {

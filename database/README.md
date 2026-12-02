@@ -48,6 +48,8 @@ Os PDFs e as revisões foram preparados para mostrar três estados. **Arte em pa
 
 O servidor de demonstração atende em [127.0.0.1:5001](http://127.0.0.1:5001). Para conferir o painel, entre como administrador. Para testar o catálogo e abrir um PDF, entre como leitor.
 
+O acervo ativo fica em `database/demo_books/`. Os arquivos de exemplo em `database/sample_books/` são copiados quando faltam tanto no acervo quanto na pasta `.removed/`. Os PDFs enviados na demonstração entram no catálogo e na exportação. Quando o bibliotecário remove uma obra, o PDF é movido para `.removed/` e os indicadores passam a considerar apenas os livros ativos.
+
 ## Cinco consultas principais
 
 | Pergunta | Operação |
@@ -68,4 +70,4 @@ Exporte a base de demonstração com os PDFs e os nomes usados para associá-los
 python -m database.demo export ~/toshokan-demo.zip
 ```
 
-O ZIP contém três matrizes em Extended JSON em `collections/` e os PDFs em `books/`. O arquivo inclui as contas fictícias do ambiente, então mantenha-o fora do Git. Para recuperar em outra instância, configure o `.env` para a conexão de destino e execute `python -m database.demo setup --schema-only` em uma base de demonstração vazia. Importe cada matriz com `mongoimport --jsonArray` na coleção com o mesmo nome e recoloque os PDFs em `database/sample_books/` com os nomes originais. Depois rode `queries` para conferir a carga.
+O ZIP contém três matrizes em Extended JSON em `collections/`, os PDFs ativos em `books/` e os removidos em `books/.removed/`. O arquivo inclui as contas fictícias do ambiente, então mantenha-o fora do Git. Para recuperar em outra instância, configure o `.env` para a conexão de destino e execute `python -m database.demo setup --schema-only` em uma base de demonstração vazia. Importe cada matriz com `mongoimport --jsonArray` na coleção com o mesmo nome. Substitua o acervo demonstrativo inicial pelo conteúdo de `books/` extraído do ZIP, preservando os nomes dos arquivos e a subpasta `.removed/`, e rode `queries` para conferir a carga.
